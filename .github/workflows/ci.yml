@@ -143,8 +143,13 @@ jobs:
           cache-on-failure: false
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+      # The arm64 runner received a shutdown signal twice while linking the gui
+      # binary (2026-11-28). The gui code is the same on both Linux arches, so
+      # the x86_64 leg covers it; the arm64 leg still builds the terminal app.
       - run: cargo clippy --features gui --all-targets --locked -- -D warnings
+        if: matrix.arch == 'x86_64'
       - run: cargo test --features gui --locked
+        if: matrix.arch == 'x86_64'
       - run: uv run --script scripts/check_layers.py
 
   rust-windows:
