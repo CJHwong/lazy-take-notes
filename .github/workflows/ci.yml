@@ -170,17 +170,16 @@ jobs:
           workspaces: rust
           key: windows-x86_64 # gitleaks:allow
           cache-on-failure: false
-      # The file worker tests decode audio with ffmpeg. A 504 from the
-      # Chocolatey feed installs nothing and still exits 0, so check the command.
+      # The file worker tests decode audio with ffmpeg. Take Gyan's static
+      # build: the Chocolatey feed returned 504 and blocked the job.
       - name: Install ffmpeg
         shell: pwsh
         run: |
-          choco install ffmpeg -y --no-progress
-          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
-            choco install ffmpeg -y --no-progress
-          }
-          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
-            throw 'ffmpeg is still missing after the install'
-          }
+          $zip = "$env:RUNNER_TEMP\ffmpeg.zip"
+          Invoke-WebRequest 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile $zip
+          Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\ffmpeg" -Force
+          $exe = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          $exe.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append
+          & $exe.FullName -version
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
