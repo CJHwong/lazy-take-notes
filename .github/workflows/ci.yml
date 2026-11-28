@@ -170,8 +170,17 @@ jobs:
           workspaces: rust
           key: windows-x86_64 # gitleaks:allow
           cache-on-failure: false
-      # The file worker tests decode audio with ffmpeg.
+      # The file worker tests decode audio with ffmpeg. A 504 from the
+      # Chocolatey feed installs nothing and still exits 0, so check the command.
       - name: Install ffmpeg
-        run: choco install ffmpeg -y --no-progress
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+          }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            throw 'ffmpeg is still missing after the install'
+          }
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
