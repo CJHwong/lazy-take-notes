@@ -396,13 +396,23 @@ fn a_failed_transcription_posts_an_error_and_recording_goes_on() {
         ..Options::default()
     };
     let result = run(vec![second(), second(), second()], options);
+    let calls = result.calls.lock().unwrap().len();
     let errors: Vec<String> = result
         .states()
         .into_iter()
         .filter(|(state, _)| *state == Error)
         .map(|(_, error)| error)
         .collect();
-    assert_eq!(errors, ["whisper crashed", "whisper crashed"]);
+    // The scripted source ends between two chunk boundaries, and whether the
+    // loop cuts the last chunk before it sees the end depends on timing. Every
+    // attempted chunk must report one error, however many are attempted.
+    assert!(calls >= 2, "expected at least two chunks, got {calls}");
+    assert_eq!(errors.len(), calls, "one error per attempted chunk");
+    assert!(
+        errors
+            .iter()
+            .all(|error| error.as_str() == "whisper crashed")
+    );
     assert_eq!(result.states().last().unwrap().0, Stopped);
 }
 
