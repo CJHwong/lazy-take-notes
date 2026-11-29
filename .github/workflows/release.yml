@@ -121,8 +121,16 @@ jobs:
           fi
           apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
           apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
-            cmake clang libclang-dev libasound2-dev ffmpeg \
+            cmake clang libclang-dev libasound2-dev ffmpeg curl \
             libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libvulkan-dev glslc libfontconfig-dev libssl-dev
+      # Debian bookworm ships Vulkan headers 1.3.239, and ggml-vulkan needs the
+      # layer settings API from 1.3.275. Install newer headers over the system
+      # ones; the loader library stays the distribution's.
+      - name: Install newer Vulkan headers
+        run: |
+          curl -fL https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.3.296.tar.gz | tar -xz -C /tmp
+          cmake -S /tmp/Vulkan-Headers-1.3.296 -B /tmp/vk-headers -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build /tmp/vk-headers --target install
       - name: Install the pinned toolchain (rust/rust-toolchain.toml)
         working-directory: rust
         run: rustup toolchain install

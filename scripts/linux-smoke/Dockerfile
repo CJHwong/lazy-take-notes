@@ -11,9 +11,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     python3 \
     glslc \
+    libvulkan-dev \
     libvulkan1 \
     mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/*
+
+# Debian bookworm ships Vulkan headers 1.3.239, and ggml-vulkan needs the layer
+# settings API from 1.3.275. Install newer headers over the system ones.
+RUN curl -fL https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.3.296.tar.gz | tar -xz -C /tmp \
+    && cmake -S /tmp/Vulkan-Headers-1.3.296 -B /tmp/vk-headers -DCMAKE_INSTALL_PREFIX=/usr \
+    && cmake --build /tmp/vk-headers --target install
 
 COPY . /src
 WORKDIR /src/rust

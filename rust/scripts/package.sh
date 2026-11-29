@@ -47,7 +47,13 @@ fi
 
 # rustup picks the toolchain from the working folder, so build from rust/:
 # rust-toolchain.toml pins it.
-(cd "$RUST_DIR" && cargo build --release --features vulkan)
+# The Linux build uses Vulkan for whisper. macOS has Metal through the
+# target dependency, so it must not take the Vulkan feature.
+FEATURES=""
+if [ "$OS" = linux ]; then
+    FEATURES="--features vulkan"
+fi
+(cd "$RUST_DIR" && cargo build --release $FEATURES)
 
 mkdir -p "$STAGE"
 cp "$RUST_DIR/target/release/lazy-take-notes" "$STAGE/"
