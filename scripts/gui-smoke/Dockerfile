@@ -34,8 +34,11 @@ ENV GGML_NATIVE=OFF
 RUN cargo build --release --locked --features gui --bin lazy-take-notes-gui
 
 # Installed after the build, so a test-only package does not invalidate the
-# compile layer.
-RUN apt-get update && apt-get install -y --no-install-recommends xauth x11-utils \
+# compile layer. sway and grim capture the window; sway refuses to run as
+# root, so capture_wayland.sh runs as this user.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xauth x11-utils sway grim \
+    && useradd -m capture \
     && rm -rf /var/lib/apt/lists/*
 
 CMD ["bash", "/src/scripts/gui-smoke/run_spike.sh"]

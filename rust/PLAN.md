@@ -408,7 +408,7 @@ Expected assets for 0.5.0: the 0.4.0 set, plus `lazy-take-notes-x86_64-windows.z
 
 **Intel dropped 2026-11-29:** step 2 (the Intel `.app`) and the two-arch part of step 3 are out. The Linux window app remains.
 
-**Progress 2026-11-29:** the window builds on Debian and stays up under Xvfb for 10 s. `package_gui.sh` makes the per-arch tarball with the `.desktop` file and icon. The setup smoke installs that tarball and checks the link, the desktop file and the icon. CI and the release build the window on both Linux arches. Shipping waits for the owner's real Linux desktop run and the Xvfb screenshots.
+**Progress 2026-11-29:** the window builds on Debian and stays up under Xvfb for 10 s. `package_gui.sh` makes the per-arch tarball with the `.desktop` file and icon. The setup smoke installs that tarball and checks the link, the desktop file and the icon. CI and the release build the window on both Linux arches. Shipping waits for the owner's real Linux desktop run. `scripts/gui-smoke/capture_wayland.sh` captures the window from a headless sway compositor and returns a real image; Xvfb returns an empty window for the Vulkan surface.
 
 Branch: `gui-everywhere`.
 
@@ -581,7 +581,7 @@ Steps:
 | 0.4.0 | skipped: Phase 1 shipped in 0.5.0, Phase 4 in the next release | the Linux Docker smoke, setup-smoke |
 | 0.5.0 | Phase 2w: Windows terminal app, zip and `setup.ps1` | the `windows-2022` job, the owner's Windows checklist |
 | 0.5.1 | A terminal start of the app opens the TUI | the PTY run |
-| 0.6.0 | Phase 3: window app on Linux, the Linux window tarballs and the new `setup.sh` | the Xvfb screenshots, the real Linux desktop checklist |
+| 0.6.0 | Phase 3: window app on Linux, the Linux window tarballs and the new `setup.sh` | the headless sway screenshots, the real Linux desktop checklist |
 | 0.7.0 | Phase 5: Python app removed | the uvx wrapper runs, the plugin host run, the owner's plugin run |
 
 #### What the owner provides
@@ -590,7 +590,7 @@ Steps:
 2. A Windows machine with a microphone and system audio, and the Phase 2w checklist run.
 3. A real Linux desktop (a machine or a VM with a GPU) and the Phase 3 checklist run.
 4. The `ltn-claude-code` plugin run in Phase 5. The copy under `../plugins/` holds only `.pyc` files.
-5. The review of the Xvfb screenshots in Phase 3.
+5. The review of the window screenshots in Phase 3.
 
 ## GUI mode (decided 2026-11-25)
 
