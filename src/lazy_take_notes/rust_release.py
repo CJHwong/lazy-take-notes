@@ -3,24 +3,24 @@
 TAG None means no release is pinned: the launcher runs the Python app.
 """
 
-TAG: str | None = 'v0.5.1'
+TAG: str | None = 'v0.6.0'
 
 # (platform.system(), platform.machine()) -> (release asset name, SHA-256 of the asset)
 ASSETS: dict[tuple[str, str], tuple[str, str]] = {
     ('Darwin', 'arm64'): (
         'lazy-take-notes-arm64-macos.tar.gz',
-        '5fcdfe05bd62e99914795b0180daa8e7e8491dd3d40d0d3aba98d6d8066898c2',
+        'da3a331ffe36ed1c46fc2dae9615e3c99d85ddecd8f5732d8bc862ddd275a0b6',
     ),
     ('Linux', 'aarch64'): (
         'lazy-take-notes-arm64-linux.tar.gz',
-        '9dceeea45ee1d7b6d85d11b1f4a7b8503cae68cf6c148ef84acfb75d50b97b4b',
+        '7e7983b55b764a3797acaa068b6a37350e6b4a6ac38dd23578ae027a84c07ba4',
     ),
     ('Linux', 'x86_64'): (
         'lazy-take-notes-x86_64-linux.tar.gz',
-        '8b830a754fc41eb175684701b90dfc0ed73df543b63a526a8b77625080cc063f',
+        '83109016b60fe8aac940ce14efac1cc19e2fc8dd27925d3232e765f81ff5c731',
     ),
     ('Windows', 'AMD64'): (
         'lazy-take-notes-x86_64-windows.zip',
-        '4c061d6ea79cd09d3e5c3029865c222889d5d0232cff11ed46d85542dbe20b68',
+        '7b13be7bddd483e4859457987e6ec6c2a627ebdeb531a6df0cc2ba3c0c5a2dfb',
     ),
 }
