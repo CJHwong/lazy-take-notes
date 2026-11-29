@@ -34,9 +34,9 @@ done
 echo "Creating universal binary..."
 mkdir -p "$(dirname "$BINARY")"
 lipo -create -output "$BINARY" "$STAGE/arm64" "$STAGE/x86_64"
-# This lipo takes one arch per call, unlike older versions.
-lipo -verify_arch arm64 "$BINARY"
-lipo -verify_arch x86_64 "$BINARY"
+# Xcode 16 takes the file first, then one arch per -verify_arch call.
+lipo "$BINARY" -verify_arch arm64
+lipo "$BINARY" -verify_arch x86_64
 
 chmod +x "$BINARY"
 echo "Built: $BINARY"
