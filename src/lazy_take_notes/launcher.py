@@ -164,6 +164,17 @@ def locked_install(tag: str, asset: str, sha256: str, root: Path) -> Path:
         return install(tag, asset, sha256, root)
 
 
+def missing_vulkan() -> str | None:
+    """Why the Rust build cannot start here, or None. Linux links the Vulkan loader."""
+    if platform.system() != 'Linux':
+        return None
+    import ctypes.util  # noqa: PLC0415 -- Linux check only
+
+    if ctypes.util.find_library('vulkan') is None:
+        return 'the Vulkan loader (libvulkan.so.1) is missing; install it: sudo apt install libvulkan1'
+    return None
+
+
 def rust_executable() -> Path | None:
     """The cached Rust build, installed now if needed. None: run the Python app."""
     if os.environ.get('LTN_PYTHON') == '1':
@@ -192,6 +203,11 @@ def run_python() -> None:
 
 
 def main() -> None:
+    reason = missing_vulkan()
+    if reason is not None:
+        print(f'Note: running the Python version; the Rust version is unavailable ({reason}).', file=sys.stderr)
+        run_python()
+        return
     executable = rust_executable()
     if executable is None:
         run_python()

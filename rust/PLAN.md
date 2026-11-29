@@ -88,7 +88,7 @@ Existing installs keep their command: setup.sh's `take-note` wrapper runs `uvx -
 - A tag `v*` runs `.github/workflows/release.yml`: macOS arm64 only, `rust/scripts/package.sh`, a start check, and a GitHub Release with the tarball and its SHA-256.
 - `uv run scripts/pin_rust_release.py <tag>` writes the tag and hashes into `rust_release.py`. The pin is always a commit after the release: `main` must never pin a release that does not exist.
 - The launcher downloads into `<cache>/bin/<tag>/` (the model cache's root), checks the SHA-256, unpacks into a temp folder and renames it into place, under a file lock. It then `execv`s the binary, so signals and the terminal reach the Rust app directly.
-- Any failure (no build for the machine, no network, a hash mismatch, a bad archive, an exec error) runs the Python app with one note on stderr. `LTN_PYTHON=1` forces the Python app.
+- Any failure (no build for the machine, no network, a hash mismatch, a bad archive, a missing Vulkan loader on Linux, an exec error) runs the Python app with one note on stderr. `LTN_PYTHON=1` forces the Python app.
 - No data migration: both versions use the same config folder, cache, sessions and plugins.txt. The wrapper is not rewritten: it keeps fetching `main`, which is how users get updates.
 - The plugin host stays a Python script outside the launcher, and `plugin_api` imports no launcher code.
 
@@ -158,7 +158,7 @@ Limits of the proofs, stated so nobody reads more into them:
 8. Run `brew update && brew upgrade --cask lazy-take-notes` on the owner's Mac, but only when no session records (`pgrep -fl __whisper-worker` prints nothing). Open the app: no permission prompt.
 9. Pin: on a branch `pin-vX.Y.Z`, run `uv run scripts/pin_rust_release.py vX.Y.Z`, commit `../src/lazy_take_notes/rust_release.py`, and push the branch (uvx installs from GitHub). Check that `ASSETS` has one entry for each platform the release built. Then run, each printing `X.Y.Z`:
    - on the Mac: `uvx --from git+https://github.com/CJHwong/lazy-take-notes.git@pin-vX.Y.Z take-note --version`;
-   - Linux: the same in `docker run --rm ghcr.io/astral-sh/uv:bookworm`, for `--platform linux/amd64` and `linux/arm64`.
+   - Linux: the same in `ghcr.io/astral-sh/uv:bookworm` with `libvulkan1` installed, for `--platform linux/amd64` and `linux/arm64`. The Linux build links the Vulkan loader; without it the launcher runs the Python app and prints a note, so the check would read the Python version.
 
    Merge the branch: every old wrapper gets the release on its next start.
 

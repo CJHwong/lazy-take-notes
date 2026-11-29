@@ -184,6 +184,20 @@ def test_main_runs_python_when_the_build_cannot_start(pinned, monkeypatch, capsy
     assert 'Bad CPU type' in capsys.readouterr().err
 
 
+def test_a_linux_start_without_the_vulkan_loader_runs_python(monkeypatch, capsys):
+    import ctypes.util
+
+    calls = []
+    monkeypatch.setattr(launcher.platform, 'system', lambda: 'Linux')
+    monkeypatch.setattr(ctypes.util, 'find_library', lambda name: None)
+    monkeypatch.setattr(launcher, 'run_python', lambda: calls.append('python'))
+    launcher.main()
+    assert calls == ['python']
+    err = capsys.readouterr().err
+    assert 'libvulkan.so.1' in err
+    assert 'sudo apt install libvulkan1' in err
+
+
 def test_main_without_a_build_runs_python(monkeypatch):
     calls = []
     monkeypatch.setattr(launcher, 'rust_executable', lambda: None)

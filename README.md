@@ -14,7 +14,7 @@ On macOS or Linux, run this in a terminal:
 curl -fsSL https://raw.githubusercontent.com/CJHwong/lazy-take-notes/main/setup.sh | bash
 ```
 
-The Linux build uses Vulkan for speech recognition. On Debian or Ubuntu, install the loader and a driver: `sudo apt install libvulkan1 mesa-vulkan-drivers`. The GPU vendor's driver works too.
+The Linux build uses Vulkan for speech recognition. On Debian or Ubuntu, install the loader and a driver: `sudo apt install libvulkan1 mesa-vulkan-drivers`. The GPU vendor's driver works too. Without the loader, `take-note` runs the Python app and prints a note.
 
 The script installs [uv](https://docs.astral.sh/uv/), helps you pick an AI provider ([Ollama](https://ollama.com) or any OpenAI-compatible API), and adds a `take-note` command. It asks before it runs.
 
