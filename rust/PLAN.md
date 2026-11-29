@@ -408,7 +408,7 @@ Expected assets for 0.5.0: the 0.4.0 set, plus `lazy-take-notes-x86_64-windows.z
 
 **Intel dropped 2026-11-29:** step 2 (the Intel `.app`) and the two-arch part of step 3 are out. The Linux window app remains.
 
-**Progress 2026-11-29:** the window builds on Debian and stays up under Xvfb for 10 s. `package_gui.sh` makes the per-arch tarball with the `.desktop` file and icon. The setup smoke installs that tarball and checks the link, the desktop file and the icon. CI and the release build the window on both Linux arches. Shipping waits for the owner's real Linux desktop run. `scripts/gui-smoke/capture_wayland.sh` captures the window from a headless sway compositor and returns a real image; Xvfb returns an empty window for the Vulkan surface. `capture_views.sh` seeds four sessions, clicks through the window with a virtual pointer, and captures the welcome page, Settings, Note Types, the session viewer and the start picker.
+**Progress 2026-11-29:** the window builds on Debian and stays up under Xvfb for 10 s. `package_gui.sh` makes the per-arch tarball with the `.desktop` file and icon. The setup smoke installs that tarball and checks the link, the desktop file and the icon. CI and the release build the window on both Linux arches. Shipping waits for the owner's real Linux desktop run. `scripts/gui-smoke/capture_wayland.sh` captures the window from a headless sway compositor and returns a real image; Xvfb returns an empty window for the Vulkan surface. `capture_views.sh` seeds four sessions, clicks through the window with a virtual pointer, and captures the welcome page, Settings, Note Types, the session viewer, the start picker and a Chinese template preview.
 
 Branch: `gui-everywhere`.
 

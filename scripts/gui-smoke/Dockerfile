@@ -51,9 +51,10 @@ RUN cargo build --release --locked --features gui --bin lazy-take-notes-gui
 
 # Installed after the build, so a test-only package does not invalidate the
 # compile layer. sway and grim capture the window; sway refuses to run as
-# root, so capture_wayland.sh runs as this user.
+# root, so capture_wayland.sh runs as this user. DejaVu has no CJK glyphs, so
+# the zh templates would render as boxes without Noto.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    xauth x11-utils sway grim \
+    xauth x11-utils sway grim fonts-noto-cjk \
     && useradd -m capture \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=wlr-input-build /usr/local/bin/wlr_click /usr/local/bin/wlr_click

@@ -202,4 +202,8 @@ click 120 90
 click 922 257
 shot 05-new-session
 
+# The first ZH-TW template, to show the CJK glyphs.
+click 300 343
+shot 06-chinese-template
+
 kill "$APP" 2>/dev/null || true
