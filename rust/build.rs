@@ -9,6 +9,6 @@ fn main() {
     // for a Windows target only, so the call is compiled out elsewhere.
     #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        embed_resource::compile("../assets/app.rc", embed_resource::NONE);
+        let _ = embed_resource::compile("../assets/app.rc", embed_resource::NONE);
     }
 }
