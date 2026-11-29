@@ -4519,6 +4519,7 @@ dependencies = [
  "cpal",
  "crossterm",
  "dirs 7.0.0",
+ "embed-resource",
  "fancy-regex 0.20.2",
  "flate2",
  "fs4",
