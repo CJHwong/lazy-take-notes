@@ -158,7 +158,7 @@ Limits of the proofs, stated so nobody reads more into them:
 8. Run `brew update && brew upgrade --cask lazy-take-notes` on the owner's Mac, but only when no session records (`pgrep -fl __whisper-worker` prints nothing). Open the app: no permission prompt.
 9. Pin: on a branch `pin-vX.Y.Z`, run `uv run scripts/pin_rust_release.py vX.Y.Z`, commit `../src/lazy_take_notes/rust_release.py`, and push the branch (uvx installs from GitHub). Check that `ASSETS` has one entry for each platform the release built. Then run, each printing `X.Y.Z`:
    - on the Mac: `uvx --from git+https://github.com/CJHwong/lazy-take-notes.git@pin-vX.Y.Z take-note --version`;
-   - Linux: the same in `ghcr.io/astral-sh/uv:bookworm` with `libvulkan1` installed, for `--platform linux/amd64` and `linux/arm64`. The Linux build links the Vulkan loader; without it the launcher runs the Python app and prints a note, so the check would read the Python version.
+   - Linux: the same in `ghcr.io/astral-sh/uv:bookworm` with `libasound2` and `libvulkan1` installed, for `--platform linux/amd64` and `linux/arm64`. The Linux build links the Vulkan loader; without it the launcher runs the Python app and prints a note, so the check would read the Python version.
 
    Merge the branch: every old wrapper gets the release on its next start.
 
