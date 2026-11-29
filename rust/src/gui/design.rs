@@ -6,10 +6,17 @@
 //! The scale follows the macOS standard density: 13 pt body text, 4 pt
 //! spacing steps, 28 pt list rows, a 16 pt pane inset.
 
+#[cfg(target_os = "macos")]
 use std::process::Command;
 
 use gpui_kit::component::Theme;
 use gpui_kit::*;
+
+/// The label that opens the session folder in the file manager.
+#[cfg(target_os = "macos")]
+pub const SHOW_FOLDER: &str = "Show in Finder";
+#[cfg(not(target_os = "macos"))]
+pub const SHOW_FOLDER: &str = "Show in Folder";
 
 /// Spacing steps. A gap or a padding is always one of these.
 pub mod space {
@@ -143,7 +150,12 @@ pub mod text {
     /// The line height of reading text, shared by a timestamp beside it.
     pub const READING_LINE: Pixels = px(20.);
     /// Clocks and timestamps: fixed-width digits, so columns stay put.
+    #[cfg(target_os = "macos")]
     pub const MONO: &str = "Menlo";
+    #[cfg(target_os = "windows")]
+    pub const MONO: &str = "Consolas";
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    pub const MONO: &str = "DejaVu Sans Mono";
     pub const STRONG: FontWeight = FontWeight::SEMIBOLD;
     /// The brand name on the empty window.
     pub const BRAND: FontWeight = FontWeight::BOLD;
@@ -284,6 +296,7 @@ pub fn speaker_fill(order: usize, dark: bool) -> Hsla {
 const YELLOW: i32 = 2;
 
 /// The accent number the user picked in System Settings.
+#[cfg(target_os = "macos")]
 fn accent_setting() -> i32 {
     Command::new("defaults")
         .args(["read", "-g", "AppleAccentColor"])
@@ -292,6 +305,12 @@ fn accent_setting() -> i32 {
         .and_then(|out| String::from_utf8(out.stdout).ok())
         .and_then(|text| text.trim().parse().ok())
         .unwrap_or(BLUE)
+}
+
+/// Other platforms have no such setting, so the window keeps the blue.
+#[cfg(not(target_os = "macos"))]
+fn accent_setting() -> i32 {
+    BLUE
 }
 
 /// The accent color for `setting` in light or dark mode.

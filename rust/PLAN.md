@@ -473,6 +473,30 @@ Expected assets for 0.6.0: the current set, plus `lazy-take-notes-gui-x86_64-lin
   5. Ctrl+N starts a session, and the theme follows the desktop's dark mode.
   6. On GNOME under Wayland (no server-side decorations), the window has a title bar that moves and closes it. If not, record it and give the window gpui's client-side decorations in a follow-up.
 
+#### Phase 3b: window app on Windows, release 0.6.1
+
+Planned and implemented 2026-11-29. The proof run is pending. The window already built and ran on the owner's Windows machine: audio, whisper and Vulkan worked with `--features gui,vulkan`, and the executable carried the app icon as resource ID 1. Four defects kept it from shipping:
+
+1. **The exe was a console program.** A double-click allocated a console, stdin looked like a terminal, and the app opened the terminal UI. `src/gui_main.rs` now has `#![cfg_attr(windows, windows_subsystem = "windows")]`. The terminal app stays `lazy-take-notes.exe`. The whisper child runs the same exe with `__whisper-worker` over pipes, so it is unaffected.
+2. **No title bar.** gpui-pre-windows hides the native title bar when `appears_transparent` is true (`gpui-pre-windows/src/window.rs:480-489`). Windows and Linux now get the native title bar with the title "Lazy Take Notes"; macOS keeps the traffic lights and the app-owned drag.
+3. **Ctrl shortcuts did nothing.** Every binding was `cmd-`, which gpui-pre parses as the Win key on Windows (`gpui-pre/src/platform/keystroke.rs:170`). A `key!` macro in `gui/mod.rs` picks Cmd on macOS and Ctrl elsewhere. `tests`-style unit test `every_binding_parses` builds both binding lists; `KeyBinding::new` panics on a string it cannot parse.
+4. **No packaging or release step.** `rust/scripts/package.ps1` builds `--features gui,vulkan` and puts both exes in `lazy-take-notes-x86_64-windows.zip`. The `rust-windows` CI job builds the window executable. The release notes and `setup.ps1` name it.
+
+The same change fixes the Linux window, which had defects 2 and 3: `design::SHOW_FOLDER` is "Show in Finder" on macOS and "Show in Folder" elsewhere, the monospace font is per platform, the accent is blue off macOS, and the Help text shows `Ctrl+` on Windows and Linux. Phase 3 steps 5 and 6 were never implemented before this.
+
+**Proof:** the owner's Windows machine, over the console session:
+1. Double-click `lazy-take-notes-gui.exe`. The window opens with the title "Lazy Take Notes" and the icon in its title bar and the taskbar.
+2. The title bar moves, minimizes and closes the window. A close during a recording goes through the quit flow.
+3. `Ctrl+N`, `Ctrl+,` and `Ctrl+Q` work.
+4. A 20 s recording with mic and system audio transcribes with GPU use.
+5. A file transcribe works through the whisper child.
+6. Show in Folder opens Explorer at the session.
+7. Dark mode follows the Windows setting.
+
+**Non-goals:** no installer, Start Menu shortcut or code signing; no menu bar on Windows, because gpui-pre stores menus but draws none; no Windows window app before 0.6.1.
+
+**Gate:** the 0.6.0 tag and its Linux desktop run come first.
+
 #### Phase 4: setup.sh installs the binary (done 2026-11-29)
 
 Branch: `linux-terminal`. The file is `../setup.sh`. Today its "Step 1: uv" (`setup.sh:77-91`) installs uv, and the steps below replace that flow.
@@ -584,12 +608,13 @@ Steps:
 | 0.5.0 | Phase 2w: Windows terminal app, zip and `setup.ps1` | the `windows-2022` job, the owner's Windows checklist |
 | 0.5.1 | A terminal start of the app opens the TUI | the PTY run |
 | 0.6.0 | Phase 3: window app on Linux, the Linux window tarballs and the new `setup.sh` | the headless sway screenshots, the real Linux desktop checklist |
+| 0.6.1 | Phase 3b: window app on Windows | the owner's Windows window checklist |
 | 0.7.0 | Phase 5: Python app removed | the uvx wrapper runs, the plugin host run, the owner's plugin run |
 
 #### What the owner provides
 
 1. A decision on the two open items at the top (or the defaults stand).
-2. A Windows machine with a microphone and system audio, and the Phase 2w checklist run.
+2. A Windows machine with a microphone and system audio, and the Phase 2w and Phase 3b checklist runs.
 3. A real Linux desktop (a machine or a VM with a GPU) and the Phase 3 checklist run.
 4. The `ltn-claude-code` plugin run in Phase 5. The copy under `../plugins/` holds only `.pyc` files.
 5. The review of the window screenshots in Phase 3.

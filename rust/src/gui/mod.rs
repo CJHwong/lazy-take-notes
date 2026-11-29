@@ -71,6 +71,64 @@ fn on_active_window(cx: &mut App, act: fn(&Window)) {
     });
 }
 
+/// The platform's command key: Cmd on macOS, Ctrl elsewhere. `KeyBinding::new`
+/// parses without an OS, so `secondary-` would panic and cannot be used.
+macro_rules! key {
+    ($k:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("cmd-", $k)
+        } else {
+            concat!("ctrl-", $k)
+        }
+    };
+    ($prefix:literal, $k:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!($prefix, "cmd-", $k)
+        } else {
+            concat!($prefix, "ctrl-", $k)
+        }
+    };
+}
+
+/// The window's own keys.
+fn window_bindings() -> Vec<KeyBinding> {
+    vec![
+        KeyBinding::new(key!("q"), Quit, None),
+        KeyBinding::new(key!("w"), CloseWindow, None),
+        KeyBinding::new(key!("n"), NewSession, None),
+        KeyBinding::new(key!(","), OpenSettings, None),
+        KeyBinding::new(key!("h"), HideApp, None),
+        KeyBinding::new(key!("alt-", "h"), HideOthers, None),
+        KeyBinding::new(key!("m"), Minimize, None),
+    ]
+}
+
+/// The keys of the live session pane: its commands work only there.
+fn session_bindings() -> Vec<KeyBinding> {
+    let session = Some(SESSION_CONTEXT);
+    vec![
+        KeyBinding::new(key!("."), StopSession, session),
+        KeyBinding::new(key!("enter"), FinishSession, session),
+        KeyBinding::new(key!("d"), DigestNow, session),
+        KeyBinding::new(key!("shift-", "m"), ToggleMute, session),
+        KeyBinding::new(key!("1"), QuickAction1, session),
+        KeyBinding::new(key!("2"), QuickAction2, session),
+        KeyBinding::new(key!("3"), QuickAction3, session),
+        KeyBinding::new(key!("4"), QuickAction4, session),
+        KeyBinding::new(key!("5"), QuickAction5, session),
+        KeyBinding::new(key!("shift-", "c"), CopyTranscript, session),
+        KeyBinding::new(key!("alt-", "c"), CopyDigest, session),
+        KeyBinding::new(key!("l"), RenameSession, session),
+        KeyBinding::new(key!("shift-", "r"), ShowInFinder, session),
+        // A text field binds these keys too, and its binding wins while it has
+        // the focus.
+        KeyBinding::new("pageup", ScrollPageUp, session),
+        KeyBinding::new("pagedown", ScrollPageDown, session),
+        KeyBinding::new("home", ScrollTop, session),
+        KeyBinding::new("end", ScrollBottom, session),
+    ]
+}
+
 /// The standard text commands. A text field handles them; elsewhere the
 /// items are off.
 fn edit_menu() -> Menu {
@@ -120,7 +178,7 @@ fn session_menu() -> Menu {
         MenuItem::action("Copy Notes", CopyDigest),
         MenuItem::separator(),
         MenuItem::action("Rename…", RenameSession),
-        MenuItem::action("Show in Finder", ShowInFinder),
+        MenuItem::action(design::SHOW_FOLDER, ShowInFinder),
     ])
 }
 
@@ -162,37 +220,8 @@ pub fn run() -> i32 {
             init(cx);
             #[cfg(target_os = "macos")]
             dock_icon::set_outside_bundle();
-            cx.bind_keys([
-                KeyBinding::new("cmd-q", Quit, None),
-                KeyBinding::new("cmd-w", CloseWindow, None),
-                KeyBinding::new("cmd-n", NewSession, None),
-                KeyBinding::new("cmd-,", OpenSettings, None),
-                KeyBinding::new("cmd-h", HideApp, None),
-                KeyBinding::new("alt-cmd-h", HideOthers, None),
-                KeyBinding::new("cmd-m", Minimize, None),
-            ]);
-            let session = Some(SESSION_CONTEXT);
-            cx.bind_keys([
-                KeyBinding::new("cmd-.", StopSession, session),
-                KeyBinding::new("cmd-enter", FinishSession, session),
-                KeyBinding::new("cmd-d", DigestNow, session),
-                KeyBinding::new("shift-cmd-m", ToggleMute, session),
-                KeyBinding::new("cmd-1", QuickAction1, session),
-                KeyBinding::new("cmd-2", QuickAction2, session),
-                KeyBinding::new("cmd-3", QuickAction3, session),
-                KeyBinding::new("cmd-4", QuickAction4, session),
-                KeyBinding::new("cmd-5", QuickAction5, session),
-                KeyBinding::new("shift-cmd-c", CopyTranscript, session),
-                KeyBinding::new("alt-cmd-c", CopyDigest, session),
-                KeyBinding::new("cmd-l", RenameSession, session),
-                KeyBinding::new("shift-cmd-r", ShowInFinder, session),
-                // A text field binds these keys too, and its binding wins
-                // while it has the focus.
-                KeyBinding::new("pageup", ScrollPageUp, session),
-                KeyBinding::new("pagedown", ScrollPageDown, session),
-                KeyBinding::new("home", ScrollTop, session),
-                KeyBinding::new("end", ScrollBottom, session),
-            ]);
+            cx.bind_keys(window_bindings());
+            cx.bind_keys(session_bindings());
             // A key reaches these while the window dispatches it, and the
             // window cannot be updated then: each runs once the dispatch ends.
             cx.on_action(|_: &Quit, cx: &mut App| cx.defer(shell::request_quit));
@@ -235,14 +264,24 @@ pub fn run() -> i32 {
                 ]),
                 Menu::new("Help").items([MenuItem::action("Lazy Take Notes Help", ShowHelp)]),
             ]);
+            // macOS keeps the traffic lights inset in the app's title row. The
+            // other platforms take the native title bar, so the window can be
+            // moved and closed before the app draws anything.
+            #[cfg(target_os = "macos")]
+            let titlebar = TitlebarOptions {
+                title: Some("Lazy Take Notes".into()),
+                appears_transparent: true,
+                traffic_light_position: Some(shell::TRAFFIC_LIGHTS),
+            };
+            #[cfg(not(target_os = "macos"))]
+            let titlebar = TitlebarOptions {
+                title: Some("Lazy Take Notes".into()),
+                ..Default::default()
+            };
             let options = WindowOptions {
-                titlebar: Some(TitlebarOptions {
-                    title: Some("Lazy Take Notes".into()),
-                    appears_transparent: true,
-                    traffic_light_position: Some(shell::TRAFFIC_LIGHTS),
-                }),
-                // The panes draw the title bar row and move the window themselves.
-                app_owns_titlebar_drag: true,
+                titlebar: Some(titlebar),
+                // The panes move the window themselves under the macOS title row.
+                app_owns_titlebar_drag: cfg!(target_os = "macos"),
                 window_bounds: Some(WindowBounds::centered(
                     None,
                     size(design::size::WINDOW_W, design::size::WINDOW_H),
@@ -264,4 +303,18 @@ pub fn run() -> i32 {
         });
     crate::app::logging::close_file_logging();
     0
+}
+
+#[cfg(test)]
+mod tests {
+    /// `KeyBinding::new` parses its string and panics on one it cannot read,
+    /// so building both lists proves every binding. A `secondary-` string
+    /// would panic here: the constructor parses with no OS. This module does
+    /// not glob-import the parent: the kit exports a `test` macro, and the
+    /// glob would make `#[test]` expand that instead of the builtin.
+    #[test]
+    fn every_binding_parses() {
+        assert!(!super::window_bindings().is_empty());
+        assert!(!super::session_bindings().is_empty());
+    }
 }

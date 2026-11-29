@@ -29,7 +29,7 @@ use crate::app::session_start::{FileStart, RecordStart};
 use crate::app::tasks::Payload;
 use crate::domain::transcript::format_wall_time;
 use crate::gui::bridge::{Bridge, GuiIo, Incoming, notify};
-use crate::gui::design::{control, radius, size, space, speaker_fill, text, tint};
+use crate::gui::design::{SHOW_FOLDER, control, radius, size, space, speaker_fill, text, tint};
 use crate::gui::dialogs::{self, Extra};
 use crate::gui::icons;
 use crate::gui::widgets::{
@@ -51,7 +51,9 @@ const ERROR_TIMEOUT: Duration = Duration::from_secs(8);
 /// How often the status strip redraws its timer and level meter.
 const TICK: Duration = Duration::from_millis(250);
 
-/// The window's keys, for the Help menu.
+/// The window's keys, for the Help menu. macOS shows the command glyphs;
+/// Windows and Linux show `Ctrl+`, which is what the bindings use there.
+#[cfg(target_os = "macos")]
 pub const SHORTCUTS: &str = "\
 | Key | Action |
 |-----|--------|
@@ -71,6 +73,27 @@ pub const SHORTCUTS: &str = "\
 | `⌘N` | New session: choose a note type, then record or import audio |
 | `⌘,` | Settings |
 | `⌘W` `⌘Q` | Close the window; a recording stops and saves first |";
+
+#[cfg(not(target_os = "macos"))]
+pub const SHORTCUTS: &str = "\
+| Key | Action |
+|-----|--------|
+| `Space` | Pause or resume the recording |
+| `Ctrl+.` | Stop |
+| `Ctrl+Enter` | Finish: write the final notes and save |
+| `Ctrl+D` | Update the notes now |
+| `Shift+Ctrl+M` | Mute or unmute the microphone |
+| `Ctrl+1` to `Ctrl+5` | Ask AI: the note type's questions |
+| `Shift+Ctrl+C` | Copy the transcript |
+| `Alt+Ctrl+C` | Copy the notes |
+| `Ctrl+L` | Rename the session |
+| `Shift+Ctrl+R` | Show the session folder in the file manager |
+| `Page Up` `Page Down` `Home` `End` | Scroll the transcript or the notes, whichever the pointer is over |
+| `Tab` | Move between the transcript, the speakers and Background for AI |
+| `←` `→` `Return` | On the speakers: choose one, name it |
+| `Ctrl+N` | New session: choose a note type, then record or import audio |
+| `Ctrl+,` | Settings |
+| `Ctrl+W` `Ctrl+Q` | Close the window; a recording stops and saves first |";
 
 pub enum SessionEvent {
     /// The session ended: show what it saved.
@@ -929,8 +952,8 @@ impl SessionView {
         live
     }
 
-    /// Show in Finder, then the controls of the recording itself. Stop is
-    /// red, as a record control; Finish is the accent once audio stops.
+    /// Open the session folder, then the controls of the recording itself.
+    /// Stop is red, as a record control; Finish is the accent once audio stops.
     fn render_controls(&self, cx: &mut Context<Self>) -> Div {
         let active = self.active();
         let paused = self.state() == "paused";
@@ -942,7 +965,7 @@ impl SessionView {
             .items_center()
             .gap(space::XS)
             .child(
-                tool("finder", IconName::FolderOpen, "Show in Finder")
+                tool("finder", IconName::FolderOpen, SHOW_FOLDER)
                     .on_click(cx.listener(|view, _, _, cx| view.show_in_finder(cx))),
             );
         if self.is_record() && active {

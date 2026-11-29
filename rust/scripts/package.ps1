@@ -1,4 +1,5 @@
-# Build the Windows release: lazy-take-notes.exe in a zip with its SHA-256.
+# Build the Windows release: the terminal app and the window app in one zip
+# with its SHA-256.
 #
 #   rust/scripts/package.ps1  -> rust/dist/lazy-take-notes-x86_64-windows.zip
 #
@@ -37,7 +38,7 @@ $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path 
 # rustup picks the toolchain from rust/ (rust-toolchain.toml).
 Push-Location $rustDir
 try {
-    cargo build --release --locked --features vulkan
+    cargo build --release --locked --features gui,vulkan
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 } finally {
     Pop-Location
@@ -46,10 +47,12 @@ try {
 if (Test-Path $stage) { Remove-Item -Path $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 Copy-Item (Join-Path $target 'release\lazy-take-notes.exe') $stage
+Copy-Item (Join-Path $target 'release\lazy-take-notes-gui.exe') $stage
 
 @'
 lazy-take-notes for Windows
-Run lazy-take-notes.exe --help.
+Window app: double-click lazy-take-notes-gui.exe.
+Terminal app: lazy-take-notes.exe --help.
 ffmpeg is required for file transcription: winget install Gyan.FFmpeg
 Speech recognition needs a GPU driver with Vulkan support.
 Settings: lazy-take-notes.exe config

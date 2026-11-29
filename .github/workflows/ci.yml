@@ -183,3 +183,6 @@ jobs:
           & $exe.FullName -version
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+      # The window executable builds on Windows too; a release builds it
+      # through package.ps1.
+      - run: cargo build --locked --features gui

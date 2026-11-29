@@ -19,7 +19,7 @@ use crate::app::saved_session::{self, SavedSession, split_line, spoken_by};
 use crate::app::session::{Severity, format_spoken_time};
 use crate::app::session_list::title;
 use crate::gui::bridge::notify;
-use crate::gui::design::{size, space, speaker_fill, text, tint};
+use crate::gui::design::{SHOW_FOLDER, size, space, speaker_fill, text, tint};
 use crate::gui::dialogs;
 use crate::gui::icons;
 use crate::gui::keyscroll::{Jump, Pane, jump_area, jump_list};
@@ -279,7 +279,7 @@ impl SessionReader {
             .child(title_field("reader-title-field", &self.title, cx))
             .child(div().flex_1())
             .child(
-                tool("reader-finder", IconName::FolderOpen, "Show in Finder")
+                tool("reader-finder", IconName::FolderOpen, SHOW_FOLDER)
                     .on_click(cx.listener(|view, _, _, cx| view.show_in_finder(cx))),
             )
     }

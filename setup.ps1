@@ -52,6 +52,10 @@ foreach ($command in @('lazy-take-notes', 'take-note')) {
 }
 
 Write-Host "Installed lazy-take-notes $tag"
+$gui = Join-Path $dest "$name\lazy-take-notes-gui.exe"
+if (Test-Path $gui) {
+    Write-Host "Window app: $gui"
+}
 Write-Host "Add this folder to PATH: $shim"
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
     Write-Host 'Install ffmpeg for file transcription: winget install Gyan.FFmpeg'
