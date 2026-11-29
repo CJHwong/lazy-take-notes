@@ -533,6 +533,8 @@ Start only after 0.6.0 has run on the real Linux desktop, and after `main` pins 
 
 Branch: `remove-python-app`.
 
+**Progress 2026-11-29:** the owner started the phase after the 0.6.0 pin; the OrbStack run stood in for the real desktop. `remove-python-app` went to `main` as `a173466`. The kept package is `launcher.py`, `rust_release.py`, `plugin_host.py`, `plugin_api.py`, `_api_types.py`, and the three old `l4_frameworks_and_drivers` paths. The templates and `coreaudio-tap` moved into `rust/`. The kept tests pass (46, coverage 98%), and `LTN_PYTHON=1` prints the setup line. Release 0.7.0 follows the release procedure.
+
 **What must keep working.** Every install made by the old `setup.sh` has a `take-note` wrapper that runs `uvx --from git+https://github.com/CJHwong/lazy-take-notes.git lazy-take-notes` on each start ("The switch" above). That command must keep starting the Rust app. So the package keeps its name and its three scripts (`../pyproject.toml:48-50`):
 
 | Script | After Phase 5 |
