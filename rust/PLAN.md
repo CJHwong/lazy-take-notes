@@ -534,7 +534,7 @@ Branch: `remove-python-app`.
 
 0.7.0 is released and pinned on `main`. `uvx --from git+... take-note --version` prints 0.7.0 on macOS, Linux amd64 and Linux arm64 with `libasound2` and `libvulkan1` installed; without the loader the launcher exits 1 with the setup line.
 
-Plugin checks on 0.7.0: the host installed both plugins from `plugins.txt`, and `ltn-youtube` answered `youtube --help` through the host. `ltn-claude-code` loaded as an LLM provider and its client called the `claude` CLI; on the test machine the CLI is not logged in, so the digest stopped at `Not logged in · Please run /login`. The plugin path itself works; the LLM call needs the CLI signed in.
+Plugin checks on 0.7.0: the host installed both plugins from `plugins.txt`. `ltn-youtube` transcribed "Me at the zoo" from its subtitles in a tmux session: the session folder is `2026-11-29_210628_Me_at_the_zoo` and `transcript.txt` holds the captions. `ltn-claude-code` loaded as an LLM provider and its client called the `claude` CLI; on the test machine the CLI is not logged in, so the digest stopped at `Not logged in · Please run /login`. The plugin path itself works; the LLM call needs the CLI signed in.
 
 **What must keep working.** Every install made by the old `setup.sh` has a `take-note` wrapper that runs `uvx --from git+https://github.com/CJHwong/lazy-take-notes.git lazy-take-notes` on each start ("The switch" above). That command must keep starting the Rust app. So the package keeps its name and its three scripts (`../pyproject.toml:48-50`):
 
