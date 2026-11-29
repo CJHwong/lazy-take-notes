@@ -462,7 +462,7 @@ Branch: `gui-everywhere`.
 Expected assets for 0.6.0: the current set, plus `lazy-take-notes-gui-x86_64-linux.tar.gz` and `lazy-take-notes-gui-arm64-linux.tar.gz`, each with `.sha256`.
 
 **Proof:**
-- Linux under Xvfb in the spike image: `xvfb-run` the app, then `import -window root` (ImageMagick, in that image only) captures the sidebar, a saved session, Settings and preflight into `/tmp/shots/`. Attach the four PNGs to the PR. The owner compares them with the macOS screens: same layout, no clipped text.
+- Headless sway in the spike image: `scripts/gui-smoke/capture_views.sh` seeds four sessions and captures the welcome page, Settings, Note Types, the session viewer, the start picker and a Chinese template preview into `/tmp/shots/`. The owner reviewed the six PNGs on 2026-11-29: layout matches the macOS screens, and the Chinese templates render with Noto CJK.
 - **A real Linux desktop** (Wayland and X11, a real GPU) before the 0.6.0 tag. The owner provides the machine and runs this checklist, and writes the result in the PR:
   1. `setup.sh` installs the window app, and it opens from the app menu.
   2. A 20 s recording with system audio writes a transcript.
@@ -471,7 +471,7 @@ Expected assets for 0.6.0: the current set, plus `lazy-take-notes-gui-x86_64-lin
   5. Ctrl+N starts a session, and the theme follows the desktop's dark mode.
   6. On GNOME under Wayland (no server-side decorations), the window has a title bar that moves and closes it. If not, record it and give the window gpui's client-side decorations in a follow-up.
 
-#### Phase 4: setup.sh installs the binary (done 2026-11-29; the setup-smoke rewrite is open)
+#### Phase 4: setup.sh installs the binary (done 2026-11-29)
 
 Branch: `linux-terminal`. The file is `../setup.sh`. Today its "Step 1: uv" (`setup.sh:77-91`) installs uv, and the steps below replace that flow.
 
