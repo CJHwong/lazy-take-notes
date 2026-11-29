@@ -122,7 +122,7 @@ jobs:
           apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
           apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
             cmake clang libclang-dev libasound2-dev ffmpeg \
-            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libvulkan-dev libfontconfig-dev libssl-dev
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libvulkan-dev glslc libfontconfig-dev libssl-dev
       - name: Install the pinned toolchain (rust/rust-toolchain.toml)
         working-directory: rust
         run: rustup toolchain install

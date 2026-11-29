@@ -47,7 +47,7 @@ fi
 
 # rustup picks the toolchain from the working folder, so build from rust/:
 # rust-toolchain.toml pins it.
-(cd "$RUST_DIR" && cargo build --release)
+(cd "$RUST_DIR" && cargo build --release --features vulkan)
 
 mkdir -p "$STAGE"
 cp "$RUST_DIR/target/release/lazy-take-notes" "$STAGE/"

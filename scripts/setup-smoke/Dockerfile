@@ -8,6 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ffmpeg \
     libasound2 \
+    libvulkan1 \
+    mesa-vulkan-drivers \
     pulseaudio \
     pulseaudio-utils \
     python3 \

@@ -10,6 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     curl \
     python3 \
+    glslc \
+    libvulkan1 \
+    mesa-vulkan-drivers \
     && rm -rf /var/lib/apt/lists/*
 
 COPY . /src
@@ -18,7 +21,7 @@ RUN rustup toolchain install
 # whisper.cpp defaults to -march=native, whose ARM FP16 flags GCC 12 rejects
 # in this image. The release takes the same baseline.
 ENV GGML_NATIVE=OFF
-RUN cargo build --release --locked
+RUN cargo build --release --locked --features vulkan
 RUN install -m755 /src/rust/target/release/lazy-take-notes /usr/local/bin/
 
 RUN mkdir -p /models \

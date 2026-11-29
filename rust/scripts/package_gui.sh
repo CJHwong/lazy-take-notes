@@ -33,7 +33,7 @@ if [ "$ARCH" = x86_64 ]; then
     export GGML_AVX=ON GGML_AVX2=ON GGML_FMA=ON GGML_F16C=ON
 fi
 
-(cd "$RUST_DIR" && cargo build --release --locked --features gui --bin lazy-take-notes-gui)
+(cd "$RUST_DIR" && cargo build --release --locked --features gui,vulkan --bin lazy-take-notes-gui)
 
 mkdir -p "$STAGE"
 cp "$RUST_DIR/target/release/lazy-take-notes-gui" "$STAGE/"

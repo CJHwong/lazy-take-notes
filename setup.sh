@@ -172,6 +172,12 @@ if [[ -f "$BIN_ROOT/coreaudio-tap" ]]; then
 fi
 ok "Installed $TAG in $BIN_ROOT"
 
+# The Linux build links the Vulkan loader. The app does not start without it.
+if [[ "$PLATFORM" == linux ]] && ! ldconfig -p 2>/dev/null | grep -q 'libvulkan\.so\.1'; then
+  warn "The Linux build uses Vulkan for speech recognition, and the loader is missing."
+  echo -e "  ${DIM}Install it: sudo apt install libvulkan1 mesa-vulkan-drivers${RESET}"
+fi
+
 # ═════════════════════════════════════════════════════════════════════════════
 # Step 2: Choose AI provider
 # ═════════════════════════════════════════════════════════════════════════════
