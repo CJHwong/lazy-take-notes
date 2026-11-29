@@ -410,7 +410,7 @@ Expected assets for 0.5.0: the 0.4.0 set, plus `lazy-take-notes-x86_64-windows.z
 
 **Intel dropped 2026-11-29:** step 2 (the Intel `.app`) and the two-arch part of step 3 are out. The Linux window app remains.
 
-**Progress 2026-11-29:** the window builds on Debian and stays up under Xvfb for 10 s. `package_gui.sh` makes the per-arch tarball with the `.desktop` file and icon. The setup smoke installs that tarball and checks the link, the desktop file and the icon. CI and the release build the window on both Linux arches. Shipping waits for the owner's real Linux desktop run. `scripts/gui-smoke/capture_wayland.sh` captures the window from a headless sway compositor and returns a real image; Xvfb returns an empty window for the Vulkan surface. `capture_views.sh` seeds four sessions, clicks through the window with a virtual pointer, and captures the welcome page, Settings, Note Types, the session viewer, the start picker and a Chinese template preview. The dry-run Release run 46225231458 built all six assets, and the setup smoke passed on x86_64 and arm64 against them: links, window package, second run, old wrapper, and the null-sink record (20 of 22 words on both). The Linux release now builds whisper.cpp with Vulkan, as Windows does: `package.sh` (on Linux only; macOS keeps Metal) and `package_gui.sh` pass `--features vulkan`, the CI and release jobs install `glslc`, and the smoke images install `libvulkan1` with Mesa's lavapipe. Bookworm ships Vulkan headers 1.3.239, and ggml-vulkan needs the 1.3.275 layer settings API, so the release and smoke builds install Vulkan-Headers 1.3.296 over the system ones. The runtime loader can be older than the build headers: the Debian 12 smoke passed with the distribution's loader 1.3.239. An installed app needs a Vulkan loader and a driver; `setup.sh` warns when the loader is missing.
+**Progress 2026-11-29:** the window builds on Debian and stays up under Xvfb for 10 s. `package_gui.sh` makes the per-arch tarball with the `.desktop` file and icon. The setup smoke installs that tarball and checks the link, the desktop file and the icon. CI and the release build the window on both Linux arches. Shipping waits for the owner's real Linux desktop run. `scripts/gui-smoke/capture_wayland.sh` captures the window from a headless sway compositor and returns a real image; Xvfb returns an empty window for the Vulkan surface. `capture_views.sh` seeds four sessions, clicks through the window with a virtual pointer, and captures the welcome page, Settings, Note Types, the session viewer, the start picker and a Chinese template preview. The dry-run Release run 46225231458 built all six assets, and the setup smoke passed on x86_64 and arm64 against them: links, window package, second run, old wrapper, and the null-sink record (20 of 22 words on both). The Linux release now builds whisper.cpp with Vulkan, as Windows does: `package.sh` (on Linux only; macOS keeps Metal) and `package_gui.sh` pass `--features vulkan`, the CI and release jobs install `glslc`, and the smoke images install `libvulkan1` with Mesa's lavapipe. The OrbStack Ubuntu 24.04 VM installed the 0.6.0 artifacts with `setup.sh` and opened the window from the desktop entry (`gtk-launch`). The viewer opened a seeded session, Ctrl+N opened New Session, and Settings saved a toggle to the config. A file transcribe with the Vulkan build ran through the loader (1.3.275) and wrote two segments. The VM's headless live record wrote no segments: its PulseAudio monitor path is the suspect. The Docker smoke with the same build passed at 19 of 22 words, and the Windows window recorded 20 s with a transcript. Bookworm ships Vulkan headers 1.3.239, and ggml-vulkan needs the 1.3.275 layer settings API, so the release and smoke builds install Vulkan-Headers 1.3.296 over the system ones. The runtime loader can be older than the build headers: the Debian 12 smoke passed with the distribution's loader 1.3.239. An installed app needs a Vulkan loader and a driver; `setup.sh` warns when the loader is missing.
 
 Branch: `gui-everywhere`.
 
@@ -470,10 +470,10 @@ Expected assets for 0.6.0: the current set, plus `lazy-take-notes-gui-x86_64-lin
   2. A 20 s recording with system audio writes a transcript.
   3. Settings saves to a temp config passed with `--config`.
   4. The viewer opens the session.
-  5. Ctrl+N starts a session, and the theme follows the desktop's dark mode.
+  5. Ctrl+N starts a session. The theme stays light on Linux (known difference 92).
   6. On GNOME under Wayland (no server-side decorations), the window has a title bar that moves and closes it. If not, record it and give the window gpui's client-side decorations in a follow-up.
 
-#### Phase 3b: window app on Windows, release 0.6.1
+#### Phase 3b: window app on Windows, part of 0.6.0
 
 Planned and implemented 2026-11-29. The window already built and ran on the owner's Windows machine: audio, whisper and Vulkan worked with `--features gui,vulkan`, and the executable carried the app icon as resource ID 1. Four defects kept it from shipping:
 
@@ -493,11 +493,11 @@ The same change fixes the Linux window, which had defects 2 and 3: `design::SHOW
 6. Show in Folder opens Explorer at the session.
 7. Dark mode follows the Windows setting.
 
-**Run 2026-11-29:** the release build from `gui,vulkan` made both exes with no warnings. A scheduled task in the console session opened the window: the native title bar reads "Lazy Take Notes", shows the pig icon, and has minimize, maximize and close. Ctrl+N opened New Session with the note types, Ctrl+, opened Settings, and Ctrl+Q exited the process. A WM_CLOSE, the message the close button sends, also exited it. The GUI-subsystem exe ran `transcribe --headless` on a 29 s recording: it wrote a 35-byte `transcript.txt` and a digest, so the whisper child works with the subsystem and pipes. Not run yet: a 20 s recording with mic and system audio in the window, Show in Folder, and dark mode.
+**Run 2026-11-29:** the release build from `gui,vulkan` made both exes with no warnings. A scheduled task in the console session opened the window: the native title bar reads "Lazy Take Notes", shows the pig icon, and has minimize, maximize and close. Ctrl+N opened New Session with the note types, Ctrl+, opened Settings, and Ctrl+Q exited the process. A WM_CLOSE, the message the close button sends, also exited it. The GUI-subsystem exe ran `transcribe --headless` on a 29 s recording: it wrote a 35-byte `transcript.txt` and a digest, so the whisper child works with the subsystem and pipes. The window then recorded 20 s with system audio and wrote a 148-byte transcript; Show in Folder opened Explorer on LazyTakeNotes; and with the Windows dark setting on, the window rendered dark, title bar included. All three passed.
 
-**Non-goals:** no installer, Start Menu shortcut or code signing; no menu bar on Windows, because gpui-pre stores menus but draws none; no Windows window app before 0.6.1.
+**Non-goals:** no installer, Start Menu shortcut or code signing; no menu bar on Windows, because gpui-pre stores menus but draws none.
 
-**Gate:** the 0.6.0 tag and its Linux desktop run come first.
+**Gate:** the Linux desktop checklist, shared with Phase 3. The 0.6.0 tag carries Phase 3 and this phase together.
 
 #### Phase 4: setup.sh installs the binary (done 2026-11-29)
 
@@ -609,8 +609,7 @@ Steps:
 | 0.4.0 | skipped: Phase 1 shipped in 0.5.0, Phase 4 in the next release | the Linux Docker smoke, setup-smoke |
 | 0.5.0 | Phase 2w: Windows terminal app, zip and `setup.ps1` | the `windows-2022` job, the owner's Windows checklist |
 | 0.5.1 | A terminal start of the app opens the TUI | the PTY run |
-| 0.6.0 | Phase 3: window app on Linux, the Linux window tarballs and the new `setup.sh` | the headless sway screenshots, the real Linux desktop checklist |
-| 0.6.1 | Phase 3b: window app on Windows | the owner's Windows window checklist |
+| 0.6.0 | Phase 3 and 3b: the window app on Linux and Windows, Linux Vulkan, the app icon, the Linux window tarballs and the new `setup.sh` | the headless sway screenshots, the Linux and Windows checklists |
 | 0.7.0 | Phase 5: Python app removed | the uvx wrapper runs, the plugin host run, the owner's plugin run |
 
 #### What the owner provides
@@ -772,3 +771,4 @@ An error is `{code, message, data: {type}}`, where `type` is the Python exceptio
 89. The `.app`'s speaker name dialog has Clear Name when the speaker has a name. It removes the name from `speakers.json` and puts `S<n>` back in the transcript. The terminal app's prompt keeps the old name on an empty entry, as before.
 90. On Linux, the system audio preflight check passes when the first monitor buffer arrives, without the test tone: a 0.2 s tone played through the PulseAudio sink does not reach the monitor inside the check's wait. The in-session tone is off for the same reason. `SYS LOST` then comes only from a failed read or 3 s without delivery.
 91. On Windows, `l` cannot rename the session folder while the recording is open: Windows refuses to rename a folder that holds an open file, even when the file handle shares delete. The toast says Access is denied and the recording continues under its old name. Removing the folder during a recording is blocked the same way. Rename the session after it stops. The tests for both cases stay on Unix.
+92. On Linux the window always uses the light theme. gpui-pre-linux creates every window with `WindowAppearance::Light` (`gpui-pre-linux/src/linux/platform.rs:144`) and offers no appearance setter on the app-level `Window`, so the theme cannot follow the desktop's dark mode. macOS and Windows do follow it. A fix needs a gpui-pre change or a theme setting in the app.
