@@ -49,6 +49,7 @@ use crate::gui::widgets::{
 
 const START_ERROR_TIMEOUT: Duration = Duration::from_secs(12);
 /// The traffic lights sit in the sidebar's title strip, at the pane inset.
+#[cfg(target_os = "macos")]
 pub const TRAFFIC_LIGHTS: Point<Pixels> = Point {
     x: space::LG,
     y: size::TRAFFIC_LIGHTS_Y,

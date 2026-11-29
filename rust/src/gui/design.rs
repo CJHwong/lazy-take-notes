@@ -60,6 +60,7 @@ pub mod size {
     /// macOS unified toolbar.
     pub const TITLE_BAR: Pixels = px(52.);
     /// The traffic lights' top edge, centered in the title bar row.
+    #[cfg(target_os = "macos")]
     pub const TRAFFIC_LIGHTS_Y: Pixels = px(20.);
     /// A bar of buttons under a pane: the start panel, Settings, the builder.
     pub const ACTION_BAR: Pixels = px(48.);

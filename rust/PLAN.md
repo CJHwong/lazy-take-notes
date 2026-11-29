@@ -475,7 +475,7 @@ Expected assets for 0.6.0: the current set, plus `lazy-take-notes-gui-x86_64-lin
 
 #### Phase 3b: window app on Windows, release 0.6.1
 
-Planned and implemented 2026-11-29. The proof run is pending. The window already built and ran on the owner's Windows machine: audio, whisper and Vulkan worked with `--features gui,vulkan`, and the executable carried the app icon as resource ID 1. Four defects kept it from shipping:
+Planned and implemented 2026-11-29. The window already built and ran on the owner's Windows machine: audio, whisper and Vulkan worked with `--features gui,vulkan`, and the executable carried the app icon as resource ID 1. Four defects kept it from shipping:
 
 1. **The exe was a console program.** A double-click allocated a console, stdin looked like a terminal, and the app opened the terminal UI. `src/gui_main.rs` now has `#![cfg_attr(windows, windows_subsystem = "windows")]`. The terminal app stays `lazy-take-notes.exe`. The whisper child runs the same exe with `__whisper-worker` over pipes, so it is unaffected.
 2. **No title bar.** gpui-pre-windows hides the native title bar when `appears_transparent` is true (`gpui-pre-windows/src/window.rs:480-489`). Windows and Linux now get the native title bar with the title "Lazy Take Notes"; macOS keeps the traffic lights and the app-owned drag.
@@ -492,6 +492,8 @@ The same change fixes the Linux window, which had defects 2 and 3: `design::SHOW
 5. A file transcribe works through the whisper child.
 6. Show in Folder opens Explorer at the session.
 7. Dark mode follows the Windows setting.
+
+**Run 2026-11-29:** the release build from `gui,vulkan` made both exes with no warnings. A scheduled task in the console session opened the window: the native title bar reads "Lazy Take Notes", shows the pig icon, and has minimize, maximize and close. Ctrl+N opened New Session with the note types, Ctrl+, opened Settings, and Ctrl+Q exited the process. A WM_CLOSE, the message the close button sends, also exited it. The GUI-subsystem exe ran `transcribe --headless` on a 29 s recording: it wrote a 35-byte `transcript.txt` and a digest, so the whisper child works with the subsystem and pipes. Not run yet: a 20 s recording with mic and system audio in the window, Show in Folder, and dark mode.
 
 **Non-goals:** no installer, Start Menu shortcut or code signing; no menu bar on Windows, because gpui-pre stores menus but draws none; no Windows window app before 0.6.1.
 
