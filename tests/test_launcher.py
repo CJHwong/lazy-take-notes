@@ -17,6 +17,13 @@ import pytest
 from lazy_take_notes import launcher, rust_release
 
 ASSET = 'lazy-take-notes-arm64-macos.tar.gz'
+REAL_MISSING_VULKAN = launcher.missing_vulkan
+
+
+@pytest.fixture(autouse=True)
+def _vulkan_present(monkeypatch):
+    """These tests are not about the Vulkan check; it has its own tests."""
+    monkeypatch.setattr(launcher, 'missing_vulkan', lambda: None)
 
 
 def tarball(entries: dict[str, bytes], folder: str = 'lazy-take-notes-arm64-macos') -> bytes:
@@ -95,7 +102,7 @@ def test_the_first_start_downloads_checks_and_unpacks_the_build(pinned, tmp_path
         (lambda pin: pin(body=tarball({'other': b'x'})), 'does not hold lazy-take-notes'),
     ],
 )
-def test_any_setup_failure_runs_the_python_app_with_one_note(pinned, tmp_path, capsys, setup, reason):
+def test_any_setup_failure_returns_none_with_one_note(pinned, tmp_path, capsys, setup, reason):
     setup(pinned)
     assert launcher.rust_executable() is None
     err = capsys.readouterr().err
@@ -116,16 +123,24 @@ def test_a_link_in_the_download_is_refused(pinned, capsys):
     assert 'unexpected entry' in capsys.readouterr().err
 
 
-def test_no_pin_or_no_build_for_this_machine_or_ltn_python_runs_python(pinned, monkeypatch):
+def test_no_pin_or_no_build_for_this_machine_returns_none(pinned, monkeypatch):
     served = pinned()
-    monkeypatch.setenv('LTN_PYTHON', '1')
-    assert launcher.rust_executable() is None
-    monkeypatch.delenv('LTN_PYTHON')
     monkeypatch.setattr(launcher.platform, 'system', lambda: 'Linux')
     assert launcher.rust_executable() is None
     monkeypatch.setattr(rust_release, 'TAG', None)
     assert launcher.pinned_asset() is None
     assert served.urls == []
+
+
+def test_ltn_python_gives_the_setup_line(pinned, monkeypatch, capsys):
+    pinned()
+    monkeypatch.setenv('LTN_PYTHON', '1')
+    with pytest.raises(SystemExit) as stopped:
+        launcher.rust_executable()
+    assert stopped.value.code == 1
+    err = capsys.readouterr().err
+    assert 'the Python app was removed in 0.7.0' in err
+    assert 'setup.sh' in err
 
 
 def test_a_start_that_lost_the_race_uses_the_winners_install(pinned, tmp_path, monkeypatch):
@@ -164,55 +179,57 @@ def test_main_replaces_the_process_with_the_rust_build(pinned, monkeypatch):
     calls = []
     monkeypatch.setattr(launcher.sys, 'argv', ['take-note', 'record', '-l', 'x'])
     monkeypatch.setattr(launcher.os, 'execv', lambda path, argv: calls.append((path, argv)))
-    monkeypatch.setattr(launcher, 'run_python', lambda: calls.append('python'))
     launcher.main()
     executable = launcher.rust_executable()
     assert calls == [(executable, [str(executable), 'record', '-l', 'x'])]
 
 
-def test_main_runs_python_when_the_build_cannot_start(pinned, monkeypatch, capsys):
+def test_main_gives_up_when_the_build_cannot_start(pinned, monkeypatch, capsys):
     pinned()
-    calls = []
 
     def broken(path, argv):
         raise OSError(86, 'Bad CPU type in executable')
 
     monkeypatch.setattr(launcher.os, 'execv', broken)
-    monkeypatch.setattr(launcher, 'run_python', lambda: calls.append('python'))
-    launcher.main()
-    assert calls == ['python']
-    assert 'Bad CPU type' in capsys.readouterr().err
+    with pytest.raises(SystemExit) as stopped:
+        launcher.main()
+    assert stopped.value.code == 1
+    err = capsys.readouterr().err
+    assert 'Bad CPU type' in err
+    assert 'setup.sh' in err
 
 
-def test_a_linux_start_without_the_vulkan_loader_runs_python(monkeypatch, capsys):
+def test_missing_vulkan_names_the_install(monkeypatch):
     import ctypes.util
 
-    calls = []
     monkeypatch.setattr(launcher.platform, 'system', lambda: 'Linux')
     monkeypatch.setattr(ctypes.util, 'find_library', lambda name: None)
-    monkeypatch.setattr(launcher, 'run_python', lambda: calls.append('python'))
-    launcher.main()
-    assert calls == ['python']
+    reason = REAL_MISSING_VULKAN()
+    assert reason is not None
+    assert 'sudo apt install libvulkan1' in reason
+
+    monkeypatch.setattr(ctypes.util, 'find_library', lambda name: 'libvulkan.so.1')
+    assert REAL_MISSING_VULKAN() is None
+
+
+def test_a_linux_start_without_the_vulkan_loader_gives_up(monkeypatch, capsys):
+    monkeypatch.setattr(launcher, 'missing_vulkan', lambda: 'the Vulkan loader is missing')
+    with pytest.raises(SystemExit) as stopped:
+        launcher.main()
+    assert stopped.value.code == 1
     err = capsys.readouterr().err
-    assert 'libvulkan.so.1' in err
-    assert 'sudo apt install libvulkan1' in err
+    assert 'the Vulkan loader is missing' in err
+    assert 'setup.sh' in err
 
 
-def test_main_without_a_build_runs_python(monkeypatch):
-    calls = []
+def test_main_without_a_build_gives_the_setup_line(monkeypatch, capsys):
     monkeypatch.setattr(launcher, 'rust_executable', lambda: None)
-    monkeypatch.setattr(launcher, 'run_python', lambda: calls.append('python'))
-    launcher.main()
-    assert calls == ['python']
-
-
-def test_run_python_is_the_click_cli(monkeypatch):
-    from lazy_take_notes.l4_frameworks_and_drivers import cli as cli_module
-
-    calls = []
-    monkeypatch.setattr(cli_module, 'cli', lambda: calls.append('cli'))
-    launcher.run_python()
-    assert calls == ['cli']
+    with pytest.raises(SystemExit) as stopped:
+        launcher.main()
+    assert stopped.value.code == 1
+    err = capsys.readouterr().err
+    assert 'no build for this machine' in err
+    assert 'setup.sh' in err
 
 
 def test_the_cache_is_the_apps_cache_folder():

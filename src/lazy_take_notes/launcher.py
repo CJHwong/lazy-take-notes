@@ -1,10 +1,10 @@
-"""The `lazy-take-notes` and `take-note` commands: run the Rust app, else the Python one.
+"""The `lazy-take-notes` and `take-note` commands: run the pinned Rust build.
 
 Every install (setup.sh's `take-note` wrapper, `uvx --from git+...`, `uv tool
-install`, `pip install`) runs this. It downloads the Rust build pinned in
-`rust_release`, checks its SHA-256, caches it per tag, and replaces this process
-with it. Anything that goes wrong runs the Python app instead, with one note on
-stderr. `LTN_PYTHON=1` always runs the Python app.
+install`) runs this. It downloads the Rust build pinned in `rust_release`,
+checks its SHA-256, caches it per tag, and replaces this process with it. A
+failure prints one line naming setup.sh and exits 1. `LTN_PYTHON=1` also exits
+with that line: the Python app was removed in 0.7.0.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import time
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import TextIO
+from typing import NoReturn, TextIO
 
 from lazy_take_notes import rust_release
 
@@ -31,8 +31,17 @@ BINARY = 'lazy-take-notes.exe' if WINDOWS else 'lazy-take-notes'
 DOWNLOAD_TIMEOUT_S = 60
 
 
+SETUP_LINE = 'curl -fsSL https://raw.githubusercontent.com/CJHwong/lazy-take-notes/main/setup.sh | bash'
+
+
 class SetupError(Exception):
     """The Rust build cannot be used; the message says why."""
+
+
+def give_up(reason: str) -> NoReturn:
+    """Stop with the install line. There is no Python app to fall back to."""
+    print(f'lazy-take-notes: no build for this machine ({reason}). Install with: {SETUP_LINE}', file=sys.stderr)
+    raise SystemExit(1)
 
 
 def cache_root() -> Path:
@@ -178,7 +187,7 @@ def missing_vulkan() -> str | None:
 def rust_executable() -> Path | None:
     """The cached Rust build, installed now if needed. None: run the Python app."""
     if os.environ.get('LTN_PYTHON') == '1':
-        return None
+        give_up('the Python app was removed in 0.7.0')
     pinned = pinned_asset()
     if pinned is None:
         return None
@@ -194,24 +203,13 @@ def rust_executable() -> Path | None:
         return None
 
 
-def run_python() -> None:
-    from lazy_take_notes.l4_frameworks_and_drivers.cli import (  # noqa: PLC0415 -- deferred: not loaded when Rust runs
-        cli,
-    )
-
-    cli()
-
-
 def main() -> None:
     reason = missing_vulkan()
     if reason is not None:
-        print(f'Note: running the Python version; the Rust version is unavailable ({reason}).', file=sys.stderr)
-        run_python()
-        return
+        give_up(reason)
     executable = rust_executable()
     if executable is None:
-        run_python()
-        return
+        give_up('the Rust build is unavailable')
     if WINDOWS:
         try:
             completed = subprocess.run(  # noqa: S603 -- fixed arg list, verified, pinned build
@@ -219,13 +217,10 @@ def main() -> None:
                 check=False,
             )
         except OSError as exc:
-            print(f'Note: running the Python version; cannot start {executable} ({exc}).', file=sys.stderr)
-            run_python()
-            return
+            give_up(f'cannot start {executable}: {exc}')
         raise SystemExit(completed.returncode)
     try:
         # Replace this process, so signals and the terminal go straight to the app.
         os.execv(executable, [str(executable), *sys.argv[1:]])  # noqa: S606 -- verified, pinned build
     except OSError as exc:
-        print(f'Note: running the Python version; cannot start {executable} ({exc}).', file=sys.stderr)
-        run_python()
+        give_up(f'cannot start {executable}: {exc}')

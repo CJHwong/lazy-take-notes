@@ -36,12 +36,6 @@ repos:
     -   id: ty-check
 -   repo: local
     hooks:
-    -   id: import-linter
-        name: Import Linter (Clean Architecture)
-        files: ^src/lazy_take_notes/.*\.py$
-        pass_filenames: false
-        language: system
-        entry: uv run lint-imports
     -   id: rust-layers
         name: Rust layer check
         files: ^rust/(src/.*\.rs|scripts/check_layers\.py)$

@@ -17,8 +17,10 @@ import pytest
 
 import lazy_take_notes.plugin_api as public_api
 from lazy_take_notes import plugin_host
-from lazy_take_notes.l1_entities.transcript import TranscriptSegment
-from lazy_take_notes.l2_use_cases.ports.llm_client import ChatResponse
+from lazy_take_notes._api_types import (  # noqa: PLC2701 -- the kept plugin types live here
+    ChatResponse,
+    TranscriptSegment,
+)
 from lazy_take_notes.l4_frameworks_and_drivers import plugin_api as internal_api
 
 TIMEOUT_S = 10

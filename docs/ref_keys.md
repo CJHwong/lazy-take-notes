@@ -34,7 +34,7 @@ The same keys as a recording, except `Space` and `m`. `s` stops the transcriptio
 
 ## Speaker bar
 
-The speaker bar is under the transcript once a speaker is found. These keys work while it has the focus. They are in the native build only; in the Python version, click a chip.
+The speaker bar is under the transcript once a speaker is found. These keys work while it has the focus.
 
 | Key | Action |
 |---|---|

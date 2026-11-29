@@ -4,11 +4,11 @@ Plugin authors import from here::
 
     from lazy_take_notes.plugin_api import run_record, run_transcribe, LLMClient
 
-This is a thin re-export; the real implementation lives in
-``l4_frameworks_and_drivers.plugin_api``.
+The types live in ``_api_types``. The plugin host replaces ``run_record`` and
+``run_transcribe`` with calls back to the app before any plugin loads.
 """
 
-from lazy_take_notes.l4_frameworks_and_drivers.plugin_api import (  # noqa: F401 -- re-export
+from lazy_take_notes._api_types import (
     AudioSource,
     ChatMessage,
     ChatResponse,

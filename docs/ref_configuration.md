@@ -6,7 +6,7 @@ The app reads `config.yaml` from your config folder. `take-note config` edits it
 |---|---|
 | macOS | `~/Library/Application Support/lazy-take-notes/` |
 | Linux | `~/.config/lazy-take-notes/` |
-| Windows (Python version) | `C:\Users\<you>\AppData\Local\lazy-take-notes\` |
+| Windows | `C:\Users\<you>\AppData\Roaming\lazy-take-notes\` |
 
 The same folder holds `templates/` (your templates) and `plugins.txt` (your plugins).
 
@@ -98,7 +98,7 @@ show_builtin_templates: true
 | Variable | Effect |
 |---|---|
 | `LTN_OUTPUT_DIR` | The session folder, as `--output-dir` |
-| `LTN_PYTHON=1` | Run the Python version on a Mac with Apple silicon |
+| `LTN_PYTHON=1` | Exit with the setup line: the Python app was removed in 0.7.0 |
 | `LTN_KIOSK=1` | Return to the mode picker after a session instead of exiting (the desktop app sets it) |
 | `LTN_NEMO_BINARY`, `LTN_NEMO_MODEL` | Paths to your own speaker runtime and model |
 | `LTN_PLUGIN_HOST_FROM` | Where the plugin host comes from: a local checkout, or another package spec |

@@ -24,8 +24,7 @@ from typing import Any, BinaryIO
 import click
 
 import lazy_take_notes.plugin_api as public_api
-from lazy_take_notes.l1_entities.chat_message import ChatMessage
-from lazy_take_notes.l1_entities.session_files import SessionArtifacts
+from lazy_take_notes._api_types import ChatMessage, SessionArtifacts
 from lazy_take_notes.l4_frameworks_and_drivers import plugin_api as internal_api
 
 PROTOCOL = 1

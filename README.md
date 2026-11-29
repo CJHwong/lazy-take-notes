@@ -14,7 +14,7 @@ On macOS or Linux, run this in a terminal:
 curl -fsSL https://raw.githubusercontent.com/CJHwong/lazy-take-notes/main/setup.sh | bash
 ```
 
-The Linux build uses Vulkan for speech recognition. On Debian or Ubuntu, install the loader and a driver: `sudo apt install libvulkan1 mesa-vulkan-drivers`. The GPU vendor's driver works too. Without the loader, `take-note` runs the Python app and prints a note.
+The Linux build uses Vulkan for speech recognition. On Debian or Ubuntu, install the loader and a driver: `sudo apt install libvulkan1 mesa-vulkan-drivers`. The GPU vendor's driver works too. Without the loader, `take-note` prints the setup line and exits.
 
 The script installs [uv](https://docs.astral.sh/uv/), helps you pick an AI provider ([Ollama](https://ollama.com) or any OpenAI-compatible API), and adds a `take-note` command. It asks before it runs.
 
@@ -40,7 +40,7 @@ irm https://raw.githubusercontent.com/CJHwong/lazy-take-notes/main/setup.ps1 | i
 
 Or download `lazy-take-notes-x86_64-windows.zip` from the [newest release](https://github.com/CJHwong/lazy-take-notes/releases/latest), unzip it, and run `lazy-take-notes.exe` for the terminal app, or double-click `lazy-take-notes-gui.exe` for the window app. File transcription needs ffmpeg: `winget install Gyan.FFmpeg`. Plugins are not available on Windows yet.
 
-The terminal and window apps are native builds on macOS, Linux and Windows x86_64. Plugins need the Python host, which is not on Windows yet. See [Rust and Python versions](docs/explain_rust_and_python.md).
+The terminal and window apps are native builds on macOS, Linux and Windows x86_64. Plugins need Python and the plugin host, which is not available on Windows yet.
 
 ## First run
 
@@ -76,7 +76,6 @@ Your sessions are saved in `~/Documents/LazyTakeNotes`. The [getting started tut
 
 **Understand**
 
-- [Rust and Python versions](docs/explain_rust_and_python.md)
 - [How speaker labels work](docs/explain_speaker_labels.md)
 - [The model cache](docs/explain_model_cache.md)
 

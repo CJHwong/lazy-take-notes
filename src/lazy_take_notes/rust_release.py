@@ -1,6 +1,6 @@
 """The Rust build the launcher runs. `scripts/pin_rust_release.py <tag>` writes this file.
 
-TAG None means no release is pinned: the launcher runs the Python app.
+TAG None means no release is pinned: the launcher exits with the setup.sh line.
 """
 
 TAG: str | None = 'v0.6.0'

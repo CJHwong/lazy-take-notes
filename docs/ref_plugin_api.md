@@ -1,16 +1,15 @@
 # Plugin API
 
-A plugin is a Python package. It imports only from `lazy_take_notes.plugin_api`. The native build runs plugins in a separate Python process, the plugin host, so the same plugin works in both versions. Some parts of the API work only in the Python version; the tables say which.
+A plugin is a Python package. It imports only from `lazy_take_notes.plugin_api`. The app runs plugins in a separate Python process, the plugin host. The transcription-provider entry point and the `llm_client` and `transcriber` overrides stopped at 0.7.0, when the Python app was removed.
 
 The plugin host runs on macOS and Linux. The Windows terminal app does not load plugins yet.
 
 ## Entry points
 
-| Group | Value | Adds | Native build |
-|---|---|---|---|
-| `lazy_take_notes.plugins` | A `click` command | A subcommand. The entry point's name is the command name | Yes |
-| `lazy_take_notes.llm_providers` | A callable `(InfraConfig) -> LLMClient` | An AI provider. Select it with `llm_provider: <name>` | Yes |
-| `lazy_take_notes.transcription_providers` | A callable `(InfraConfig) -> TranscriptionBackend` | A speech-to-text backend. Select it with `transcription_provider: <name>` | No |
+| Group | Value | Adds |
+|---|---|---|
+| `lazy_take_notes.plugins` | A `click` command | A subcommand. The entry point's name is the command name |
+| `lazy_take_notes.llm_providers` | A callable `(InfraConfig) -> LLMClient` | An AI provider. Select it with `llm_provider: <name>` |
 
 A plugin's own config goes under any key in `config.yaml`. Read it from `infra.model_extra`.
 
@@ -27,8 +26,6 @@ run_transcribe(
     label: str | None = None,
     template_name: str | None = None,
     language: str | None = None,
-    llm_client: LLMClient | None = None,     # Python version only
-    transcriber: Transcriber | None = None,  # Python version only
 ) -> SessionArtifacts | None
 ```
 
@@ -47,7 +44,7 @@ It returns `None` when the user cancels the template picker.
 
 ## `run_record`
 
-Python version only. The native build raises `RuntimeError`.
+Not available from a plugin: it raises `RuntimeError`.
 
 ```python
 run_record(ctx, *, label=None, llm_client=None, transcriber=None,
@@ -64,4 +61,4 @@ run_record(ctx, *, label=None, llm_client=None, transcriber=None,
 | `LLMClient` | `async chat(model, messages) -> ChatResponse`, `async chat_single(model, prompt) -> str`, `check_connectivity() -> (bool, str)`, `check_models(models) -> list[str]` (the missing ones) |
 | `ChatMessage`, `ChatResponse` | The message and reply types of `LLMClient` |
 | `InfraConfig` | The merged config. Plugin keys are in `model_extra` |
-| `Transcriber`, `AudioSource`, `ModelResolver`, `TranscriptionBackend` | The speech-to-text types. Python version only |
+| `Transcriber`, `AudioSource`, `ModelResolver`, `TranscriptionBackend` | The speech-to-text types. The transcription-provider entry point stopped at 0.7.0 |
