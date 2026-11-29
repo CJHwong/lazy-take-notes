@@ -10,14 +10,14 @@
 # LTN_SIGN_KEYCHAIN the keychain that holds it (default: the search list).
 # Without an identity the app is signed ad hoc.
 #
-# The helper is the one the Python package ships. If it is missing, this runs
-# scripts/build_native.sh, which needs the Xcode Command Line Tools.
+# The helper is built in this tree. If it is missing, this runs
+# rust/scripts/build_native.sh, which needs the Xcode Command Line Tools.
 
 set -euo pipefail
 
 RUST_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$(cd "$RUST_DIR/.." && pwd)"
-TAP="$REPO_ROOT/src/lazy_take_notes/_native/bin/coreaudio-tap"
+TAP="$RUST_DIR/target/native/coreaudio-tap"
 ICON_PNG="$REPO_ROOT/assets/icon.png"
 APP_NAME="Lazy Take Notes"
 BUNDLE_ID="com.cjhwong.lazy-take-notes"
@@ -47,7 +47,7 @@ if [ "$(uname -s)" != "Darwin" ] || [ "$(uname -m)" != "arm64" ]; then
 fi
 
 if [ ! -x "$TAP" ]; then
-    bash "$REPO_ROOT/scripts/build_native.sh"
+    bash "$RUST_DIR/scripts/build_native.sh"
 fi
 
 VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$RUST_DIR/Cargo.toml" | head -1)

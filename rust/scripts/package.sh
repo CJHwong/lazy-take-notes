@@ -4,14 +4,14 @@
 #
 #   rust/scripts/package.sh     -> rust/dist/lazy-take-notes-<arch>-<os>.tar.gz
 #
-# The helper is the one the Python package ships. If it is missing on macOS,
-# this runs scripts/build_native.sh, which needs the Xcode Command Line Tools.
+# The helper is built in this tree. If it is missing on macOS, this runs
+# rust/scripts/build_native.sh, which needs the Xcode Command Line Tools.
 
 set -euo pipefail
 
 RUST_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$(cd "$RUST_DIR/.." && pwd)"
-TAP="$REPO_ROOT/src/lazy_take_notes/_native/bin/coreaudio-tap"
+TAP="$RUST_DIR/target/native/coreaudio-tap"
 
 case "$(uname -s)" in
     Darwin) OS=macos ;;
@@ -34,7 +34,7 @@ NAME="lazy-take-notes-$ARCH-$OS"
 STAGE="$RUST_DIR/dist/$NAME"
 
 if [ "$OS" = macos ] && [ ! -x "$TAP" ]; then
-    bash "$REPO_ROOT/scripts/build_native.sh"
+    bash "$RUST_DIR/scripts/build_native.sh"
 fi
 
 # whisper.cpp builds with -march=native by default. A release built for the

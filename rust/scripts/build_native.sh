@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build the coreaudio-tap Swift binary as a universal (arm64 + x86_64) macOS binary.
 # Requires: Xcode Command Line Tools (xcode-select --install)
-# Output: src/lazy_take_notes/_native/bin/coreaudio-tap
+# Output: rust/target/native/coreaudio-tap
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SOURCE_DIR="$REPO_ROOT/native/coreaudio_tap"
-BINARY="$REPO_ROOT/src/lazy_take_notes/_native/bin/coreaudio-tap"
+BINARY="$REPO_ROOT/target/native/coreaudio-tap"
 
 cd "$SOURCE_DIR"
 
@@ -32,6 +32,7 @@ for arch in arm64 x86_64; do
 done
 
 echo "Creating universal binary..."
+mkdir -p "$(dirname "$BINARY")"
 lipo -create -output "$BINARY" "$STAGE/arm64" "$STAGE/x86_64"
 # This lipo takes one arch per call, unlike older versions.
 lipo -verify_arch arm64 "$BINARY"
@@ -39,5 +40,3 @@ lipo -verify_arch x86_64 "$BINARY"
 
 chmod +x "$BINARY"
 echo "Built: $BINARY"
-echo "Set executable bit in git with:"
-echo "  git update-index --chmod=+x src/lazy_take_notes/_native/bin/coreaudio-tap"

@@ -79,7 +79,7 @@ pub(crate) fn plan(
     let raw = yaml_serde::from_str(config_yaml).unwrap();
     let template_text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../src/lazy_take_notes/templates/default_en.yaml"
+        "/templates/default_en.yaml"
     ))
     .unwrap();
     PreflightPlan {

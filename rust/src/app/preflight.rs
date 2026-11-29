@@ -64,7 +64,7 @@ const SYSTEM_PERMISSION_FIX: &str =
 /// helper is missing or cannot start. On Linux the open failure is the same
 /// PulseAudio or PipeWire problem the system audio text names.
 #[cfg(target_os = "macos")]
-const SYSTEM_HELPER_FIX: &str = "Reinstall lazy-take-notes to restore its coreaudio-tap helper, or build it with: bash scripts/build_native.sh";
+const SYSTEM_HELPER_FIX: &str = "Reinstall lazy-take-notes to restore its coreaudio-tap helper, or build it with: bash rust/scripts/build_native.sh";
 #[cfg(target_os = "linux")]
 const SYSTEM_HELPER_FIX: &str = SYSTEM_PERMISSION_FIX;
 #[cfg(target_os = "windows")]

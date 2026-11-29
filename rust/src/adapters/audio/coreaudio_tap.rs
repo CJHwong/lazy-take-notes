@@ -32,8 +32,7 @@ pub fn tap_binary() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("coreaudio-tap"));
     #[cfg(debug_assertions)]
     if !beside.exists() {
-        return PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../src/lazy_take_notes/_native/bin/coreaudio-tap");
+        return PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/native/coreaudio-tap");
     }
     beside
 }

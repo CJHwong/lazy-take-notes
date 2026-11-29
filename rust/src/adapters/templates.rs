@@ -15,9 +15,9 @@ use crate::ports::template_loader::TemplateLoader;
 
 macro_rules! builtins {
     ($($name:literal),* $(,)?) => {
-        /// (key, YAML) of every built-in template, shared with the Python version's files.
+        /// (key, YAML) of every built-in template, from `rust/templates/`.
         pub const BUILTIN_TEMPLATES: &[(&str, &str)] = &[
-            $(($name, include_str!(concat!("../../../src/lazy_take_notes/templates/", $name, ".yaml"))),)*
+            $(($name, include_str!(concat!("../../templates/", $name, ".yaml"))),)*
         ];
     };
 }
@@ -234,10 +234,7 @@ mod tests {
 
     #[test]
     fn every_built_in_file_is_compiled_in_and_parses() {
-        let dir = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../src/lazy_take_notes/templates"
-        );
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/templates");
         let on_disk: BTreeSet<String> = fs::read_dir(dir)
             .unwrap()
             .filter_map(|e| {
