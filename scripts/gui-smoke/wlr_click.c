@@ -5,6 +5,7 @@
 //
 // usage: wlr_click <x> <y>          move and click
 //        wlr_click move <x> <y>     move only, to park the pointer
+//        wlr_click drag <x1> <y1> <x2> <y2>  press, move, release
 #include <linux/input-event-codes.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -73,17 +74,25 @@ int main(int argc, char **argv) {
     return 2;
   }
   int with_click = 1;
+  int with_drag = 0;
   int first = 1;
   if (strcmp(argv[1], "move") == 0) {
     with_click = 0;
     first = 2;
+  } else if (strcmp(argv[1], "drag") == 0) {
+    with_click = 0;
+    with_drag = 1;
+    first = 2;
   }
-  if ((with_click && argc != 3) || (!with_click && argc != 4)) {
-    fprintf(stderr, "usage: %s [move] <x> <y>\n", argv[0]);
+  if ((with_drag && argc != 6) ||
+      (!with_drag && ((with_click && argc != 3) || (!with_click && argc != 4)))) {
+    fprintf(stderr, "usage: %s [move] <x> <y>  |  %s drag <x1> <y1> <x2> <y2>\n", argv[0], argv[0]);
     return 2;
   }
   int x = atoi(argv[first]);
   int y = atoi(argv[first + 1]);
+  int x2 = with_drag ? atoi(argv[first + 2]) : 0;
+  int y2 = with_drag ? atoi(argv[first + 3]) : 0;
 
   struct wl_display *display = wl_display_connect(NULL);
   if (!display) {
@@ -110,6 +119,21 @@ int main(int argc, char **argv) {
   move(pointer, x, y);
   wl_display_roundtrip(display);
   usleep(150000);
+
+  if (with_drag) {
+    button(pointer, WL_POINTER_BUTTON_STATE_PRESSED);
+    wl_display_roundtrip(display);
+    usleep(100000);
+    // Move in steps, so the compositor's interactive move follows the pointer.
+    for (int i = 0; i < 10; i++) {
+      move(pointer, (x2 - x) / 10, (y2 - y) / 10);
+      wl_display_roundtrip(display);
+      usleep(30000);
+    }
+    button(pointer, WL_POINTER_BUTTON_STATE_RELEASED);
+    wl_display_roundtrip(display);
+    usleep(100000);
+  }
 
   if (with_click) {
     button(pointer, WL_POINTER_BUTTON_STATE_PRESSED);
