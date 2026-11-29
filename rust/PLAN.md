@@ -402,7 +402,9 @@ Expected assets for 0.5.0: the 0.4.0 set, plus `lazy-take-notes-x86_64-windows.z
 
 **Proof:** the `windows-2022` job passes, and the owner's Windows checklist passes.
 
-**Done 2026-11-28:** the record with mic and system audio, the test tone, a file transcribe, the Vulkan GPU path, and AI notes passed. The viewer, Settings and the template builder are not run. The release zip was checked on the owner's machine: SHA-256, `--version`, preflight, and 86 s of audio in 14.8 s at 84% GPU.
+**Done 2026-11-28:** the record with mic and system audio, the test tone, a file transcribe, the Vulkan GPU path, and AI notes passed. The release zip was checked on the owner's machine: SHA-256, `--version`, preflight, and 86 s of audio in 14.8 s at 84% GPU.
+
+**Done 2026-11-29:** the viewer, Settings and the template builder ran on the same machine over an SSH console. The session picker listed the 3 saved sessions and Enter opened the newest, with its transcript and digest. Settings opened on the AppData config. The builder drew its start screen.
 
 #### Phase 3: window app on Linux, release 0.6.0
 
