@@ -81,6 +81,17 @@ case "$(uname -s)" in
     ;;
 esac
 
+CONFIG_FILE="$CONFIG_DIR/config.yaml"
+
+protect_config() {
+  if [[ -d "$CONFIG_DIR" ]]; then
+    chmod 700 "$CONFIG_DIR"
+  fi
+  if [[ -f "$CONFIG_FILE" ]]; then
+    chmod 600 "$CONFIG_FILE"
+  fi
+}
+
 case "$(uname -m)" in
   x86_64) ARCH="x86_64" ;;
   arm64 | aarch64) ARCH="arm64" ;;
@@ -154,6 +165,7 @@ NOTE_LINK="$HOME/.local/bin/take-note"
 if [[ -d "$BIN_ROOT" ]] && [[ -x "$BIN_ROOT/lazy-take-notes" ]] \
   && [[ "$(readlink "$BIN_LINK" 2>/dev/null)" == "$BIN_ROOT/lazy-take-notes" ]] \
   && [[ "$(readlink "$NOTE_LINK" 2>/dev/null)" == "$BIN_ROOT/lazy-take-notes" ]]; then
+  protect_config
   ok "lazy-take-notes $TAG is already installed"
   exit 0
 fi
@@ -343,14 +355,17 @@ esac
 
 section "5 / 5  Config"
 
-CONFIG_FILE="$CONFIG_DIR/config.yaml"
-mkdir -p "$CONFIG_DIR"
+(umask 077; mkdir -p "$CONFIG_DIR")
+protect_config
 
 if [[ -f "$CONFIG_FILE" ]]; then
   ok "config.yaml already exists, skipping"
 else
-  if [[ "$PROVIDER" == "openai" ]]; then
-    cat > "$CONFIG_FILE" <<YAMLEOF
+  (
+    umask 077
+    set -o noclobber
+    if [[ "$PROVIDER" == "openai" ]]; then
+      cat > "$CONFIG_FILE" <<YAMLEOF
 llm_provider: "openai"
 openai:
   base_url: "https://api.openai.com/v1"
@@ -360,15 +375,16 @@ digest:
 interactive:
   model: "gpt-5.4-nano"
 YAMLEOF
-  else
-    cat > "$CONFIG_FILE" <<YAMLEOF
+    else
+      cat > "$CONFIG_FILE" <<YAMLEOF
 llm_provider: "ollama"
 digest:
   model: "gpt-oss:120b-cloud"
 interactive:
   model: "gpt-oss:20b-cloud"
 YAMLEOF
-  fi
+    fi
+  )
   ok "config.yaml created at $CONFIG_FILE"
 fi
 
