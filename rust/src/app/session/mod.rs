@@ -20,6 +20,7 @@ use tracing::{debug, error};
 
 use crate::adapters::os_error::OsError;
 use crate::adapters::session_controller::SessionController;
+pub use crate::app::container::fit_name;
 use crate::app::container::safe_label;
 use crate::app::logging::see_debug_log;
 use crate::app::tasks::{Payload, Tasks};
@@ -28,19 +29,6 @@ use crate::domain::speaker_turn::SpeakerTurn;
 use crate::domain::transcript::TranscriptSegment;
 use crate::ports::llm::{ChatResponse, LlmError};
 use crate::usecases::digest::DigestRequest;
-
-/// Most file systems cap one name at 255 bytes; the timestamp prefix and the
-/// separator use 18. CJK labels use 3 bytes per character.
-const LABEL_MAX_BYTES: usize = 200;
-
-/// Cut `label` to `LABEL_MAX_BYTES` without splitting a character.
-pub fn fit_name(label: &str) -> String {
-    let mut end = label.len().min(LABEL_MAX_BYTES);
-    while !label.is_char_boundary(end) {
-        end -= 1;
-    }
-    label[..end].to_string()
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
@@ -389,6 +377,17 @@ impl SessionRuntime {
 
     /// The user named a speaker.
     pub fn set_speaker_name(&mut self, speaker: u32, name: String, io: &mut dyn SessionIo) {
+        if let Err(message) = crate::adapters::saved_speakers::validate_label(
+            speaker,
+            &name,
+            self.controller
+                .speaker_names
+                .iter()
+                .map(|(&id, name)| (id, name)),
+        ) {
+            io.error(message, Duration::from_secs(8));
+            return;
+        }
         self.controller.set_speaker_name(speaker, name);
         self.persist_speakers(io);
         self.status.relabel_version += 1;
