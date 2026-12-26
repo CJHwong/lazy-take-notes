@@ -83,16 +83,48 @@ pub fn safe_label(label: &str) -> String {
     UNSAFE_LABEL.replace_all(label, "_").into_owned()
 }
 
+/// Most file systems cap one name at 255 bytes; the timestamp prefix and the
+/// separator use 18. CJK labels use 3 bytes per character.
+const LABEL_MAX_BYTES: usize = 200;
+
+/// Cut `label` to `LABEL_MAX_BYTES` without splitting a character.
+pub fn fit_name(label: &str) -> String {
+    let mut end = label.len().min(LABEL_MAX_BYTES);
+    while !label.is_char_boundary(end) {
+        end -= 1;
+    }
+    label[..end].to_string()
+}
+
 /// Create a timestamped session folder under `base_dir`.
 pub fn make_session_dir(base_dir: &Path, label: Option<&str>) -> std::io::Result<PathBuf> {
     let stamp = chrono::Local::now().format("%Y-%m-%d_%H%M%S").to_string();
+    claim_session_dir(base_dir, label, &stamp)
+}
+
+fn claim_session_dir(
+    base_dir: &Path,
+    label: Option<&str>,
+    stamp: &str,
+) -> std::io::Result<PathBuf> {
     let name = match label.filter(|label| !label.is_empty()) {
-        Some(label) => format!("{stamp}_{}", safe_label(label)),
-        None => stamp,
+        Some(label) => format!("{stamp}_{}", fit_name(&safe_label(label))),
+        None => stamp.to_owned(),
     };
-    let session_dir = base_dir.join(name);
-    std::fs::create_dir_all(&session_dir)?;
-    Ok(session_dir)
+    std::fs::create_dir_all(base_dir)?;
+    // The mkdir itself claims the name, even when another process starts in this second.
+    let mut path = base_dir.join(&name);
+    let mut next = 2;
+    loop {
+        match std::fs::create_dir(&path) {
+            Ok(()) => return Ok(path),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                path = base_dir.join(format!("{name}_{next:06}"));
+                next += 1;
+            }
+            Err(error) => return Err(error),
+        }
+    }
 }
 
 fn unknown(provider: &str, available: &[&str]) -> String {
@@ -227,6 +259,72 @@ mod tests {
         let name = made.file_name().unwrap().to_str().unwrap();
         assert!(name.ends_with("_sprint-review_週會_1"), "{name}");
         assert!(made.is_dir());
+    }
+
+    #[test]
+    fn simultaneous_sessions_keep_their_own_transcripts_notes_and_history() {
+        use crate::adapters::file_persistence::FilePersistence;
+        use crate::adapters::session_reader::list_sessions;
+        use crate::domain::transcript::TranscriptSegment;
+        use crate::ports::persistence::Persistence;
+        use std::sync::Barrier;
+
+        let stamp = "2026-02-21_143052";
+        for labels in [
+            [None, None],
+            [Some("team"), Some("team")],
+            [Some("Q/A"), Some("Q A")],
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let base = &dir.path().join("sessions");
+            let ready = &Barrier::new(2);
+            let paths = std::thread::scope(|scope| {
+                let jobs = [0, 1].map(|i| {
+                    scope.spawn(move || {
+                        ready.wait();
+                        let path = claim_session_dir(base, labels[i], stamp).unwrap();
+                        let mut store = FilePersistence::new(path.clone()).unwrap();
+                        let body = format!("session {i}");
+                        store
+                            .save_transcript_lines(&[TranscriptSegment::new(&body, 0.0, 1.0)], true)
+                            .unwrap();
+                        store.save_digest_md(&body, 1).unwrap();
+                        store.save_history(&body, 1, true).unwrap();
+                        path
+                    })
+                });
+                jobs.map(|job| job.join().unwrap())
+            });
+            assert_ne!(paths[0], paths[1]);
+            assert_eq!(list_sessions(base).len(), 2);
+            for (i, path) in paths.iter().enumerate() {
+                assert!(
+                    path.file_name()
+                        .unwrap()
+                        .to_str()
+                        .unwrap()
+                        .starts_with(stamp)
+                );
+                let read = |file: &str| std::fs::read_to_string(path.join(file)).unwrap();
+                assert_eq!(read("transcript.txt"), format!("[00:00:00] session {i}\n"));
+                assert_eq!(read("notes.md"), format!("# Digest #1\n\nsession {i}\n"));
+                assert_eq!(read("history/notes_001_final.md"), read("notes.md"));
+            }
+        }
+    }
+
+    #[test]
+    fn long_labels_leave_room_for_a_suffix_and_existing_files_are_untouched() {
+        let dir = tempfile::tempdir().unwrap();
+        let stamp = "2026-02-21_143052";
+        let label = "週".repeat(100);
+        let existing = dir.path().join(format!("{stamp}_{}", "週".repeat(66)));
+        std::fs::write(&existing, "original").unwrap();
+        let path = claim_session_dir(dir.path(), Some(&label), stamp).unwrap();
+        assert!(path.is_dir());
+        assert!(path.to_str().unwrap().ends_with("週_000002"));
+        assert_eq!(std::fs::read_to_string(&existing).unwrap(), "original");
+        assert!(claim_session_dir(&existing, None, stamp).is_err());
     }
 
     #[test]

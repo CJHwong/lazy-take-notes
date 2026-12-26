@@ -222,3 +222,25 @@ fn the_selected_chip_is_underlined_only_while_the_bar_has_the_focus() {
     viewer.press(KeyCode::BackTab);
     assert!(viewer.underlined(" S1 4s "));
 }
+
+#[test]
+fn duplicate_speaker_names_leave_the_view_and_both_files_unchanged() {
+    let dir = saved_session();
+    let mut viewer = Viewer::open(dir.path());
+    viewer.press(KeyCode::Tab);
+    viewer.press(KeyCode::Enter);
+    viewer.type_text("Alex");
+    let read = |file: &str| std::fs::read_to_string(dir.path().join(file)).unwrap();
+    let json = read("speakers.json");
+    let transcript = read("transcript_speakers.txt");
+    viewer.press(KeyCode::Right);
+    viewer.press(KeyCode::Enter);
+    assert!(viewer.screen().contains("Name for S2"));
+    viewer.type_text("Alex");
+    let screen = viewer.screen();
+    assert!(screen.contains("S1 already uses this name"), "{screen}");
+    assert!(screen.contains("[00:00:00] Alex: hello"), "{screen}");
+    assert!(screen.contains("[00:00:05] S2: hi"), "{screen}");
+    assert_eq!(read("speakers.json"), json);
+    assert_eq!(read("transcript_speakers.txt"), transcript);
+}
